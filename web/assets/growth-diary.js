@@ -8,8 +8,22 @@
     if (el) el.textContent = value;
   }
 
-  // 直接复用装扮系统的公共 SVG 渲染器，和首页池塘、游戏画布读取同一份
-  // 当前档案 wearing（肤色/头饰/面饰/颈饰/手持/背饰/光效），不另建状态。
+  // 迷你小蛙直接复用装扮系统的公共 SVG 渲染器；主场景则由 CalmPond
+  // 用同一份 DressUp 装扮绘制，不另建角色、不缓存第二套装扮。
+  let pond = null;
+  const SCENE_OPTIONS = {
+    scene: "growth",
+    bobMin: 5,
+    bobMax: 8,
+    breathing: true,
+    minWidth: 200,
+    minHeight: 140,
+    scaleMin: 0.86,
+    scaleMax: 1.65,
+    scaleBoost: 1.9,
+    heightFit: true,
+  };
+
   function frogMarkup(className) {
     if (window.DressUp && typeof window.DressUp.frogSvg === "function") {
       return window.DressUp.frogSvg(null, { className: className });
@@ -17,22 +31,58 @@
     return window.FrogArt ? window.FrogArt.svg({ className: className }) : "";
   }
 
-  function renderGrowthFrog() {
-    const host = document.getElementById("growth-scene-frog");
-    if (host) host.innerHTML = frogMarkup("growth-diary-frog");
+  function currentOutfit() {
+    if (window.DressUp && typeof window.DressUp.wearing === "function") {
+      try { return window.DressUp.wearing(); } catch (_) { /* ignore */ }
+    }
+    return {};
   }
 
-  // 档案切换、浏览器前进/后退或其他标签页换装后，从当前档案缓存重读穿搭。
-  function refreshOutfit() {
-    if (window.DressUp && typeof window.DressUp.reload === "function") {
-      window.DressUp.reload();
+  function ensurePond() {
+    if (pond) return pond;
+    const canvas = document.getElementById("growth-pond-canvas");
+    if (!canvas || !window.CalmPond || typeof window.CalmPond.create !== "function") return null;
+    pond = window.CalmPond.create(canvas, Object.assign({}, SCENE_OPTIONS, {
+      outfit: currentOutfit(),
+    }));
+    if (pond) {
+      // 只读调试/验收入口；页面业务不依赖它。
+      window.GrowthScene = pond;
+      if (!document.hidden) pond.start();
     }
-    renderGrowthFrog();
+    return pond;
+  }
+
+  function syncPondOutfit() {
+    const scene = ensurePond();
+    if (scene) scene.setOutfit(currentOutfit());
+    return scene;
+  }
+
+  function renderMiniFrogs() {
     // 最近七天已经有数据的日期也同步同一套装扮，避免主场景变了、
     // 迷你小蛙仍保留上一位档案的形象。
     document.querySelectorAll(".growth-day.has-data .dot").forEach(dot => {
       dot.innerHTML = frogMarkup("growth-day-frog");
     });
+  }
+
+  // 档案切换、浏览器前进/后退、换装/卸下或其他标签页改写 bf-outfit 后，
+  // 从当前档案缓存重读穿搭。主场景和迷你小蛙共用同一个 DressUp 来源。
+  function refreshOutfit() {
+    if (window.DressUp && typeof window.DressUp.reload === "function") {
+      window.DressUp.reload();
+    }
+    syncPondOutfit();
+    renderMiniFrogs();
+  }
+
+  function stopPond() {
+    if (pond) pond.stop();
+  }
+
+  function startPond() {
+    if (pond && !document.hidden) pond.start();
   }
 
   function renderRecent(days) {
@@ -107,7 +157,7 @@
     if (!window.Profile || !window.Profile.require("growth.html")) return;
     const profile = window.Profile.active();
     if (profile && profile.nickname) set("growth-name", profile.nickname);
-    renderGrowthFrog();
+    refreshOutfit();
     try {
       const data = await C.api("/api/growth/diary", { tz_offset_min: C.tz() });
       set("growth-name", (data.user && data.user.nickname) || "小蛙朋友");
@@ -129,11 +179,27 @@
     }
   }
 
-  window.addEventListener("pageshow", refreshOutfit);
+  window.addEventListener("pageshow", function () {
+    refreshOutfit();
+    startPond();
+  });
   window.addEventListener("bf:profile", refreshOutfit);
-  window.addEventListener("storage", event => {
+  window.addEventListener("storage", function (event) {
+    // 另一个标签页切换档案时，当前页重新加载到新档案，避免页眉/装扮
+    // 分属两个档案；本页自己的换装仍走下面的即时刷新。
+    if (event.key === "bf-active-user") {
+      location.reload();
+      return;
+    }
     if (!event.key || event.key === "bf-outfit") refreshOutfit();
   });
+  window.addEventListener("pagehide", stopPond);
+  document.addEventListener("visibilitychange", function () {
+    if (document.hidden) stopPond(); else startPond();
+  });
 
-  document.addEventListener("DOMContentLoaded", load);
+  document.addEventListener("DOMContentLoaded", function () {
+    ensurePond();
+    load();
+  });
 })();

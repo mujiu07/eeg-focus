@@ -42,8 +42,9 @@ def main():
           "assets/dressup.js" in growth and growth.index("assets/dressup.js") < growth.index("assets/growth-diary.js"))
     check("成长日记加载装扮光效样式",
           "assets/dressup.css" in growth)
-    check("成长日记主场景由 DressUp.frogSvg 渲染",
-          "DressUp.frogSvg" in diary and 'getElementById("growth-scene-frog")' in diary)
+    check("成长日记主场景由共享 CalmPond + DressUp Canvas 渲染",
+          "CalmPond.create" in diary and "DressUp.wearing" in diary
+          and "growth-pond-canvas" in growth and "DressUp.drawCanvas" in read("web/assets/calm-pond.js"))
     check("成长日记迷你小蛙也复用同一渲染器",
           'frogMarkup("growth-day-frog")' in diary and "FrogArt.svg({ className: \"growth-day-frog\" })" not in diary)
     check("成长日记在 pageshow/档案切换/存储变化后重读穿搭",
@@ -55,9 +56,9 @@ def main():
     check("frogSvg 复用完整装扮视口并支持场景 class",
           "function frogSvg(outfit, options)" in dress and "opts.className" in dress
           and 'viewBox="${viewBox}"' in dress and 'back.join("") + frogBodySvg(set) + front.join("") + fx' in dress)
-    check("成长日记主小蛙不裁掉头饰/背饰/光效",
-          "width: 104px" in growth_css and "overflow: visible" in growth_css
-          and ".growth-day .dress-frog" in growth_css)
+    check("成长日记主场景画布完整承载头饰/背饰/光效且不裁切",
+          ".growth-pond-canvas" in growth_css and "width: 100%" in growth_css
+          and "height: 100%" in growth_css and ".growth-day .dress-frog" in growth_css)
     check("不新增成长日记专属装扮缓存键",
           "bf-growth" not in diary and "localStorage.setItem" not in diary
           and 'event.key === "bf-outfit"' in diary)
@@ -70,8 +71,8 @@ def main():
           not list((ROOT / "web/assets/growth").glob("*")) if (ROOT / "web/assets/growth").exists() else True)
 
     # 业务红线：只做显示同步，不改算法、Schema、价格、起点和休息。
-    check("应用版本提升到 v1.9.7",
-          'version="1.9.7"' in read("app/server.py"))
+    check("应用版本提升到 v1.9.8",
+          'version="1.9.8"' in read("app/server.py"))
     check("Schema 仍为 4", SCHEMA_VERSION == 4)
     check("玩法参数仍为 v1.9.4", difficulty.PARAMS_VERSION == "v1.9.4")
     round_js = read("web/assets/focus-round.js")

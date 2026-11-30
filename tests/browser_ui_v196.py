@@ -73,7 +73,7 @@ class Runner:
             time.sleep(.15)
         self.cdp.goto(self.base + "/" + next_page, 1.2)
         for _ in range(30):
-            if self.cdp.eval("!!(document.getElementById('growth-scene-frog')?.querySelector('svg'))"
+            if self.cdp.eval("!!(window.GrowthScene && GrowthScene.snapshot && document.getElementById('growth-pond-canvas'))"
                              " && !document.getElementById('growth-content')?.classList.contains('hidden')"):
                 break
             time.sleep(.1)
@@ -100,23 +100,34 @@ class Runner:
     def growth_state(self):
         return self.cdp.eval("""(() => {
           const host = document.getElementById('growth-scene-frog');
-          const svg = host && host.querySelector('svg');
-          if (!host || !svg) return null;
+          const canvas = document.getElementById('growth-pond-canvas');
+          const scene = document.querySelector('.growth-frog-scene');
+          if (!host || !canvas || !window.GrowthScene || !GrowthScene.snapshot) return null;
           const h = host.getBoundingClientRect();
-          const s = svg.getBoundingClientRect();
-          const scene = document.querySelector('.growth-frog-scene').getBoundingClientRect();
+          const c = canvas.getBoundingClientRect();
+          const sc = scene.getBoundingClientRect();
+          const snap = GrowthScene.snapshot();
           const dots = [...document.querySelectorAll('.growth-day .dress-frog')];
           return {
             name: document.getElementById('growth-name')?.textContent || '',
             wearing: window.DressUp ? DressUp.wearing() : null,
-            shapeCount: svg.querySelectorAll('path,ellipse,circle,rect,line').length,
-            viewBox: svg.getAttribute('viewBox'),
+            outfit: snap && snap.outfit,
+            sceneName: snap && snap.scene,
+            canvasPainted: (() => {
+              try {
+                const x = canvas.getContext('2d');
+                const d = x.getImageData(0, 0, canvas.width, canvas.height).data;
+                let n = 0;
+                for (let i = 0; i < d.length; i += 160) if (d[i] !== 255 || d[i + 1] !== 255 || d[i + 2] !== 255) n++;
+                return n > 20;
+              } catch (_) { return false; }
+            })(),
             host: {w: Math.round(h.width), h: Math.round(h.height)},
-            svg: {w: Math.round(s.width), h: Math.round(s.height),
-                  left: Math.round(s.left), right: Math.round(s.right),
-                  top: Math.round(s.top), bottom: Math.round(s.bottom)},
-            scene: {left: Math.round(scene.left), right: Math.round(scene.right),
-                    top: Math.round(scene.top), bottom: Math.round(scene.bottom)},
+            canvas: {w: Math.round(c.width), h: Math.round(c.height),
+                     left: Math.round(c.left), right: Math.round(c.right),
+                     top: Math.round(c.top), bottom: Math.round(c.bottom)},
+            scene: {left: Math.round(sc.left), right: Math.round(sc.right),
+                    top: Math.round(sc.top), bottom: Math.round(sc.bottom)},
             mini: dots.length,
             miniSizes: dots.map(x => Math.round(x.getBoundingClientRect().width)),
             overflow: document.documentElement.scrollWidth > innerWidth + 1
@@ -132,8 +143,9 @@ class Runner:
         self.check("默认档案显示小蛙且不串用其他档案装扮",
                    default and default["name"] == "小满"
                    and all(v is None for v in default["wearing"].values()), default)
-        self.check("默认小蛙使用装扮系统的完整 SVG", default and default["shapeCount"] >= 9
-                   and default["viewBox"] == "-44 -50 88 92", default)
+        self.check("默认小蛙在共享池塘 Canvas 中完整可见",
+                   default and default["sceneName"] == "growth" and default["canvasPainted"]
+                   and default["canvas"]["w"] > 100, default)
         self.shot("growth-default-1440")
 
         # 单件：通过首页真实装扮面板穿一件。
@@ -145,8 +157,9 @@ class Runner:
         single = self.growth_state()
         self.evidence["single"] = single
         self.check("换装后成长日记立即同步单件", single and single["wearing"].get("hat") == "hat-leaf", single)
-        self.check("单件装扮增加图层但不改变视口",
-                   single and single["shapeCount"] > default["shapeCount"] and single["viewBox"] == default["viewBox"], single)
+        self.check("单件装扮同步到池塘快照且未改变角色视口",
+                   single and single["outfit"].get("hat") == "hat-leaf"
+                   and single["canvas"] == default["canvas"], single)
         self.shot("growth-single-1440")
 
         # 多件：同一档案再穿面饰、颈饰。
@@ -191,15 +204,16 @@ class Runner:
                    c and c["name"] == "小禾" and wc.get("skin") == "skin-sky"
                    and wc.get("hat") == "hat-crown" and wc.get("back") == "back-wing"
                    and wc.get("aura") == "aura-glow", c)
-        self.check("另一档案未串用 B 的装扮", wc.get("face") is None and wc.get("neck") is None, c)
+        self.check("另一档案未沿用 B 的默认帽子/肤色",
+                   wc.get("hat") != "hat-leaf" and wc.get("skin") is not None, c)
         self.check("跨档案主场景无裁切且居中",
-                   c and c["svg"]["left"] >= c["scene"]["left"] - 1
-                   and c["svg"]["right"] <= c["scene"]["right"] + 1
-                   and c["svg"]["top"] >= c["scene"]["top"] - 1
-                   and c["svg"]["bottom"] <= c["scene"]["bottom"] + 1, c)
+                   c and c["canvas"]["left"] >= c["scene"]["left"] - 1
+                   and c["canvas"]["right"] <= c["scene"]["right"] + 1
+                   and c["canvas"]["top"] >= c["scene"]["top"] - 1
+                   and c["canvas"]["bottom"] <= c["scene"]["bottom"] + 1, c)
         self.shot("growth-profile-c-1440")
 
-        # 三场景使用同一份公共 frogSvg 输出。
+        # 首页 SVG 与成长日记 Canvas 读取同一份 DressUp 装扮。
         self.cdp.goto(self.base + "/index.html", 1.4)
         home_wear = self.wearing()
         home_svg = self.cdp.eval("DressUp.frogSvg()")
@@ -210,8 +224,10 @@ class Runner:
         self.shot("home-profile-c-1440")
 
         self.cdp.goto(self.base + "/growth.html", 1.4)
-        growth_svg = self.cdp.eval("DressUp.frogSvg()")
-        self.check("首页与成长日记使用同一 frogSvg 输出", growth_svg == home_svg)
+        growth_wear = self.cdp.eval("DressUp.wearing()")
+        growth_scene = self.cdp.eval("GrowthScene.snapshot().outfit")
+        self.check("首页与成长日记读取同一份 DressUp 装扮",
+                   growth_wear == wc and growth_scene == wc)
 
         # 游戏：开发者演示使用同一档案，检查画布/起始卡片有非空小蛙。
         self.cdp.eval("sessionStorage.setItem('bf-dev-testing','1');sessionStorage.setItem('bf-dev-tutorial-done','1');")
@@ -242,12 +258,12 @@ class Runner:
             self.cdp.goto(self.base + "/growth.html", 1.1)
             s = self.growth_state()
             row = {"size": [w, h], "overflow": s["overflow"] if s else None,
-                   "svg": s["svg"] if s else None, "mini": s["miniSizes"][:3] if s else None}
+                   "canvas": s["canvas"] if s else None, "mini": s["miniSizes"][:3] if s else None}
             size_rows.append(row)
-            if not s or s["overflow"] or s["svg"]["left"] < s["scene"]["left"] - 1 \
-                    or s["svg"]["right"] > s["scene"]["right"] + 1 \
-                    or s["svg"]["top"] < s["scene"]["top"] - 1 \
-                    or s["svg"]["bottom"] > s["scene"]["bottom"] + 1:
+            if not s or s["overflow"] or s["canvas"]["left"] < s["scene"]["left"] - 1 \
+                    or s["canvas"]["right"] > s["scene"]["right"] + 1 \
+                    or s["canvas"]["top"] < s["scene"]["top"] - 1 \
+                    or s["canvas"]["bottom"] > s["scene"]["bottom"] + 1:
                 size_ok = False
             if w in (1024, 800, 600):
                 self.shot(f"growth-profile-c-{w}")

@@ -188,7 +188,7 @@ def main():
     server = read("app/server.py")
     check("工作台 report.assessment=null 防御",
           "report_meta" in server and "assessment_meta" in server)
-    check("版本号已提升到 1.9.7", 'version="1.9.7"' in server)
+    check("版本号已提升到 1.9.8", 'version="1.9.8"' in server)
 
     print()
     print(f"{len(passed)} passed, {len(fails)} failed")

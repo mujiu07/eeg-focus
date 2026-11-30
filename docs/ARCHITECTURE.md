@@ -122,6 +122,8 @@ v1.8.1 起，个人档案、校准、游戏/逐轮记录、钱包、装扮、成
 | `bf-owned` / `bf-owned-at` / `bf-outfit` | 已拥有装扮、获得时间、当前穿戴 | dressup/shop |
 | `bf-heart*` | 心率开关、静息心率、融合权重 | calibrate/game |
 
+- 成长日记 v1.9.8：`growth.html` 右侧场景直接调用 `CalmPond.create(canvas, {scene:"growth", ...})`，复用 `PondEffects` 荷叶/水波与 `DressUp.drawCanvas` 完整装扮；只调整起伏幅度、场景缩放和呼吸参数，不创建校准计时、脑电采集、教学状态机或互动按钮。`pagehide`/页面隐藏停止 RAF，`prefers-reduced-motion` 保持静态；最近七天迷你小蛙仍使用 `DressUp.frogSvg()`。
+
 ## 4. 校准与难度（P0）
 
 - 每日校准：设备/信号检查 → `natural` 30s 有效观察（4s 缓慢起伏 + 固定水面波纹）→ `tutorial` 30s 有效教学（10% 起、6% 金区、2.5s 通过、手动确认）→ 计算；以有效帧时间而非页面停留计时。v1.9.7 协议细节见 `docs/CALIBRATION-PROTOCOL-v1.9.7.md`。

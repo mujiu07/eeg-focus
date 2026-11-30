@@ -60,11 +60,10 @@
             <div class="growth-stat"><div class="label">历史游戏积分</div><div class="value" id="growth-score">0</div><div class="sub" id="growth-games">0 次正式游戏</div></div>
           </div>
         </div>
-        <div class="growth-frog-scene" aria-label="小蛙在荷叶上">
-          <div class="sun"></div>
-          <div class="ripple"></div>
-          <div class="lily"></div>
-          <div class="frog-emoji" id="growth-scene-frog" aria-hidden="true"></div>
+        <div class="growth-frog-scene" role="img" aria-label="小蛙坐在池塘的荷叶上，随着水波轻轻呼吸">
+          <div class="growth-pond-scene" id="growth-scene-frog">
+            <canvas id="growth-pond-canvas" class="growth-pond-canvas" aria-hidden="true"></canvas>
+          </div>
         </div>
       </section>
 
@@ -117,6 +116,7 @@
   <script src="assets/achievements.js"></script>
   <script src="assets/dressup.js"></script>
   <script src="assets/growth-common.js"></script>
+  <script src="assets/calm-pond.js"></script>
   <script src="assets/growth-diary.js"></script>
 </body>
 </html>

@@ -18,6 +18,9 @@
     "bf-osc-ports",
   ];
   let syncing = null;
+  // 页面打开时绑定的档案。另一个标签页切换档案后，旧页面不能把旧档案
+  // 的缓存写到新档案名下；applyBootstrap/setProfile 会更新它。
+  let pageUserId = null;
 
   function readJson(key, fallback) {
     try {
@@ -54,6 +57,7 @@
       user_id: user.user_id, nickname: user.nickname, avatar: user.avatar,
       selected_at: Date.now(),
     });
+    pageUserId = user.user_id;
     const settings = data.settings && typeof data.settings === "object" ? data.settings : {};
     Object.keys(settings).forEach(key => {
       if (KEYS.indexOf(key) >= 0) writeJson(key, settings[key]);
@@ -120,6 +124,8 @@
   async function syncNow(keepalive) {
     const uid = userId();
     if (!uid) return null;
+    // 旧标签页已经不属于当前活动档案时，停止写回，避免跨档案污染。
+    if (pageUserId && pageUserId !== uid) return null;
     const body = collect();
     // 没有实际个人数据时不建立会话同步请求。
     if (!body.wallet && !body.settings["bf-achievements"] && !(body.owned || []).length
@@ -167,8 +173,10 @@
       user_id: user.user_id, nickname: user.nickname, avatar: user.avatar,
       selected_at: Date.now(),
     });
+    pageUserId = user.user_id;
   }
 
+  pageUserId = (active() && active().user_id) || null;
   window.Profile = {
     active, userId, applyBootstrap, collect, legacySnapshot, syncNow, require,
     clearProfileCache, setProfile, markGame, clearGame, liveGame,

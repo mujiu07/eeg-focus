@@ -174,14 +174,15 @@ class Runner:
 
         self.cdp.goto(self.base + "/growth.html", 1.6)
         growth = self.cdp.eval("""(() => {
-          const host = document.getElementById('growth-scene-frog');
-          const svg = host && host.querySelector('svg');
-          return {wearing: DressUp.wearing(), svg: !!svg,
-                  shapes: svg ? svg.querySelectorAll('path,ellipse,circle,rect,line').length : 0};
+          const canvas = document.getElementById('growth-pond-canvas');
+          const snap = window.GrowthScene && GrowthScene.snapshot ? GrowthScene.snapshot() : null;
+          return {wearing: DressUp.wearing(), canvas: !!canvas,
+                  outfit: snap && snap.outfit, scene: snap && snap.scene};
         })()""")
         self.evidence["growth"] = growth
-        self.check("成长日记读取 C 档案穿搭", growth and growth["wearing"] == C_OUTFIT
-                   and growth["svg"] and growth["shapes"] >= 25, growth)
+        self.check("成长日记读取 C 档案穿搭并交给共享池塘", growth and growth["wearing"] == C_OUTFIT
+                   and growth["canvas"] and growth["outfit"] == C_OUTFIT
+                   and growth["scene"] == "growth", growth)
         self.shot("v197-growth-c")
 
         self.cdp.goto(self.base + "/calibrate.html?test=manual", 1.2)

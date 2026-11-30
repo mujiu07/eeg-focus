@@ -1,10 +1,11 @@
 /* ============================================================
- * 专注小蛙 · 平静校准池塘 v1.9.7
+ * 专注小蛙 · 共享池塘场景 v1.9.8
  *
- * 用于每日校准的「自然观察」和「专注教学」阶段：固定、低刺激、
+ * 用于每日校准的「自然观察」/「专注教学」，以及成长日记的陪伴场景：固定、低刺激、
  * 睁眼观察。复用 PondEffects / DressUp 的同一套小蛙、装扮、荷叶
  * 几何，只做缓慢同步起伏、规律水面波纹与一次受控原地跳跃；
- * 没有剧情、奖励、闪光、自动跳跃或追踪任务，也不加载外部视频。
+ * 没有剧情、奖励、闪光、自动跳跃或追踪任务；成长日记场景不创建校准
+ * 计时、脑电采集或教学状态机。
  * ============================================================ */
 (function () {
   "use strict";
@@ -16,6 +17,7 @@
   const JUMP_TAKEOFF_SEC = 0.16;
   const JUMP_LAND_SEC = 0.62;
   const RIPPLE_PERIOD_SEC = 3.8;
+  const BREATH_PERIOD_SEC = 5.6;
 
   function palette() {
     if (window.SkyTheme && window.SkyTheme.palette) {
@@ -38,24 +40,32 @@
     // pond-effects.js 用 const 声明，挂在全局词法作用域而不是 window 上。
     const PE = window.PondEffects || (typeof PondEffects !== "undefined" ? PondEffects : null);
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const bobMin = Number.isFinite(opts.bobMin) ? opts.bobMin : BOB_MIN;
+    const bobMax = Number.isFinite(opts.bobMax) ? opts.bobMax : BOB_MAX;
+    const scaleMin = Number.isFinite(opts.scaleMin) ? opts.scaleMin : 0.78;
+    const scaleMax = Number.isFinite(opts.scaleMax) ? opts.scaleMax : 1.15;
+    const scaleBoost = Number.isFinite(opts.scaleBoost) ? opts.scaleBoost : 1;
+    const breathing = opts.breathing === true;
     let raf = 0;
     let running = false;
     let lastTick = 0;
     let clock = 0;
     let blinkT = -1;
+    let blinkCount = 0;
     let nextBlink = 4.5;
     let jumpT = -1;
     let takeoffRippled = false;
     let landRippled = false;
     let nextRipple = RIPPLE_PERIOD_SEC;
     let outfit = opts.outfit ? Object.assign({}, opts.outfit) : null;
+    let ro = null;
     const ripples = [];
     let w = 0, h = 0, dpr = 1;
 
     function resize() {
       const rect = canvas.getBoundingClientRect();
-      const cssW = Math.max(280, rect.width || 640);
-      const cssH = Math.max(160, rect.height || cssW * 9 / 16);
+      const cssW = Math.max(opts.minWidth || 280, rect.width || 640);
+      const cssH = Math.max(opts.minHeight || 160, rect.height || cssW * 9 / 16);
       dpr = Math.min(window.devicePixelRatio || 1, 2);
       canvas.width = Math.round(cssW * dpr);
       canvas.height = Math.round(cssH * dpr);
@@ -79,13 +89,28 @@
     }
 
     function bobAmplitude() {
-      // 以实际画布高度缩放；限制在需求建议的 ±8～12px。
-      return Math.max(BOB_MIN, Math.min(BOB_MAX, h * 0.0228));
+      // 校准默认 ±8～12px；成长日记传入 ±5～8px，按实际画布高度缩放。
+      return Math.max(bobMin, Math.min(bobMax, h * 0.0228));
     }
 
     function bobValue() {
       if (reduced.matches) return 0;
       return Math.sin(clock * (Math.PI * 2 / BOB_PERIOD_SEC)) * bobAmplitude();
+    }
+
+    function breathScale() {
+      if (!breathing || reduced.matches) return 1;
+      // 只做极轻微的纵向呼吸，不拉伸四肢、不改变装扮比例。
+      return 1 + Math.sin(clock * (Math.PI * 2 / BREATH_PERIOD_SEC)) * 0.006;
+    }
+
+    function sceneScale() {
+      // 先沿用 v1.9.7 的宽度比例，再按场景放大；校准默认 boost=1，
+      // 因此原有校准构图不会变化。
+      const base = Math.min(1.15, Math.max(0.78, w / 720));
+      // 高度适配只用于成长日记的矮卡片；校准保持 v1.9.7 的宽度比例。
+      const heightFit = opts.heightFit ? Math.min(1, Math.max(0.6, h / 260)) : 1;
+      return Math.max(scaleMin, Math.min(scaleMax, base * scaleBoost * heightFit));
     }
 
     function jumpPose() {
@@ -142,6 +167,7 @@
     function frog(cx, cy, scale, t, lift, squash) {
       if (!PE || !PE.paintFrog) return;
       const set = currentOutfit();
+      const breathe = breathScale();
       const shapes = window.DressUp && DressUp.skinEllipses
         ? DressUp.skinEllipses(set, PE.frogEllipses)
         : PE.frogEllipses;
@@ -164,8 +190,9 @@
 
       ctx.save();
       ctx.translate(cx, cy - (lift || 0));
-      // 起跳压缩/腾空伸展/落地缓冲都作用于整只青蛙，装扮一起同步。
-      ctx.scale(scale * (1 + (1 - squash) * 0.35), scale * squash);
+      // 起跳压缩/腾空伸展/落地缓冲与轻微呼吸都作用于整只青蛙，
+      // 背饰、面饰、颈饰和光效一起同步，不会脱离身体。
+      ctx.scale(scale * (1 + (1 - squash) * 0.35), scale * squash * breathe);
       if (window.DressUp) DressUp.drawCanvas(ctx, "back", t, set);
       PE.paintFrog(ctx, shapes, mouth);
       if (blinkT >= 0 && blinkT < 0.16) {
@@ -255,7 +282,7 @@
         ctx.stroke();
       }
 
-      const lilyScale = Math.min(1.15, Math.max(0.78, w / 720));
+      const lilyScale = sceneScale();
       const baseLilyY = h * 0.78;
       const waterY = baseLilyY + 8;          // 水波中心固定，不随青蛙起伏
       const bob = bobValue();
@@ -288,6 +315,7 @@
         nextBlink -= dt;
         if (nextBlink <= 0) {
           blinkT = 0;
+          blinkCount += 1;
           nextBlink = 5.2 + Math.random() * 2.6;
         }
         if (blinkT >= 0) {
@@ -360,7 +388,7 @@
 
     function snapshot() {
       const pose = jumpPose();
-      const scale = Math.min(1.15, Math.max(0.78, w / 720));
+      const scale = sceneScale();
       const bob = bobValue();
       const waterY = h * 0.78 + 8;
       const lilyY = h * 0.78 + bob + pose.dip;
@@ -380,6 +408,12 @@
         lift: pose.lift,
         squash: pose.squash,
         ripples: ripples.length,
+        blinking: blinkT >= 0,
+        blinkCount,
+        breathing,
+        breath: breathScale(),
+        scene: opts.scene || "calibration",
+        sceneScale: sceneScale(),
         outfit: Object.assign({}, currentOutfit()),
       };
     }
@@ -396,11 +430,12 @@
       }
     }
 
+    const onResize = function () { resize(); draw(); };
     if (window.ResizeObserver) {
-      const ro = new ResizeObserver(function () { resize(); draw(); });
+      ro = new ResizeObserver(onResize);
       ro.observe(canvas);
     } else {
-      window.addEventListener("resize", function () { resize(); draw(); });
+      window.addEventListener("resize", onResize);
     }
     if (reduced.addEventListener) reduced.addEventListener("change", setReduced);
 
@@ -412,12 +447,18 @@
       refresh: function () { resize(); draw(); return api; },
       setOutfit: setOutfit,
       snapshot: snapshot,
+      destroy: function () {
+        stop();
+        if (ro) ro.disconnect(); else window.removeEventListener("resize", onResize);
+        ro = null;
+        if (reduced.removeEventListener) reduced.removeEventListener("change", setReduced);
+      },
     };
     return api;
   }
 
   window.CalmPond = {
     create: create,
-    constants: { bobPeriodSec: BOB_PERIOD_SEC, jumpSec: JUMP_SEC },
+    constants: { bobPeriodSec: BOB_PERIOD_SEC, jumpSec: JUMP_SEC, breathPeriodSec: BREATH_PERIOD_SEC },
   };
 })();

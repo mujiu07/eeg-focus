@@ -147,54 +147,34 @@
   display: flex;
   align-items: center;
   justify-content: center;
+  min-width: 0;
   min-height: 190px;
   border-radius: 28px;
-  background: linear-gradient(180deg, #d9f3f8 0%, #c2e9df 55%, #8fcdb0 56%, #6cb795 100%);
+  /* Canvas 覆盖整个场景；这里只保留旧浏览器的天空色兜底，
+     不再用渐变背景参与最终画面。 */
+  background: #d9f3f8;
   position: relative;
   overflow: hidden;
   border: 1px solid rgba(255,255,255,.85);
   box-shadow: var(--growth-shadow);
+  isolation: isolate;
 }
 
-.growth-frog-scene .sun {
+/* v1.9.8：右侧场景改为 v1.9.7 共享池塘 Canvas。天空、远山、水面、
+   荷叶、水波和小蛙都由 CalmPond/PondEffects/DressUp 的同一套绘制代码
+   完成，不再使用 CSS 圆形占位或另一套角色素材。 */
+.growth-pond-scene {
   position: absolute;
-  width: 58px;
-  height: 58px;
-  border-radius: 50%;
-  top: 22px;
-  right: 28px;
-  background: radial-gradient(circle at 35% 35%, #fff6bd, #ffd17d);
-  box-shadow: 0 0 30px rgba(255,209,125,.55);
+  inset: 0;
+  border-radius: inherit;
+  overflow: hidden;
+  contain: paint;
 }
 
-.growth-frog-scene .lily {
-  position: absolute;
-  width: 110px;
-  height: 28px;
-  border-radius: 50%;
-  background: linear-gradient(180deg, #9be2a2, #4fae6a);
-  bottom: 38px;
-  left: 50%;
-  transform: translateX(-50%);
-  box-shadow: 0 8px 14px rgba(35,88,71,.18);
-}
-
-.growth-frog-scene .frog-emoji {
-  position: relative;
-  z-index: 1;
-  font-size: 74px;
-  transform: translateY(-12px);
-  filter: drop-shadow(0 8px 8px rgba(35,88,71,.16));
-}
-
-/* v1.9.6：成长日记主场景直接放装扮系统的完整视口（含头饰/背饰/光效）。
-   视口比旧头像素材略大，保持原有角色显示尺寸；overflow 只做可见溢出，
-   让帽子、翅膀和光效不会被 92px 方框裁掉。 */
-.growth-frog-scene .frog-emoji .dress-frog {
-  width: 104px;
-  height: 104px;
+.growth-pond-canvas {
   display: block;
-  overflow: visible;
+  width: 100%;
+  height: 100%;
 }
 
 /* 最近七天的迷你小蛙同步当前穿搭；20px 仍保留完整 SVG 视口。 */
@@ -205,17 +185,6 @@
   margin: 0 auto;
   overflow: visible;
   filter: drop-shadow(0 1px 1px rgba(35, 88, 71, .12));
-}
-
-.growth-frog-scene .ripple {
-  position: absolute;
-  border: 1.5px solid rgba(255,255,255,.45);
-  border-radius: 50%;
-  width: 170px;
-  height: 54px;
-  bottom: 20px;
-  left: 50%;
-  transform: translateX(-50%);
 }
 
 .growth-stats {
@@ -489,7 +458,7 @@ details.growth-details .inside { padding-top: 10px; }
 
 @media (max-width: 900px) {
   .growth-hero { grid-template-columns: 1fr; }
-  .growth-frog-scene { min-height: 150px; }
+  .growth-frog-scene { min-height: 190px; }
   .growth-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .parent-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .parent-columns, .chart-grid, .growth-collection-grid { grid-template-columns: 1fr; }

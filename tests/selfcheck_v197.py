@@ -44,7 +44,7 @@ def main():
     tmp = Path(tempfile.mkdtemp(prefix="focus-frog-v197-"))
     store = StorageManager(tmp)
 
-    check("应用版本提升到 1.9.7", 'version="1.9.7"' in read("app/server.py"))
+    check("应用版本提升到 1.9.8", 'version="1.9.8"' in read("app/server.py"))
     check("校准协议为 daily_v4", ce.PROTOCOL_VERSION == "daily_v4", ce.PROTOCOL_VERSION)
     check("刺激条件版本为 v2", ce.STIMULUS_CONDITION.get("version") == "calm_pond_open_eyes_v2")
     check("刺激条件记录固定水面与 4s 起伏",
