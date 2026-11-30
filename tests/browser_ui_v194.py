@@ -130,7 +130,7 @@ class Runner:
         time.sleep(3.0)
         self.cdp.shot(self.out / "calibrate-calm-1440.png")
         guide = self.cdp.eval("document.getElementById('guide').textContent")
-        self.check("平静阶段文案正确", guide.startswith("陪小蛙休息一会儿。自然呼吸"), guide)
+        self.check("平静阶段文案正确", guide.startswith("陪小蛙休息一会儿。慢慢吸气"), guide)
         music = self.cdp.eval("window.vinylPlayer ? window.vinylPlayer.debugTime() : null")
         self.evidence["music_during_calm"] = music
         self.check("平静阶段音乐未在播放", not music or not music.get("playing"), music)

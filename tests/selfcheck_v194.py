@@ -109,7 +109,7 @@ def main():
     check("平静阶段不再使用外部视频", "relax.mp4" not in cal and "<video" not in cal)
     check("平静画面使用池塘 canvas", 'id="calm-pond"' in cal and "assets/calm-pond.js" in cal)
     check("平静文案与需求一致",
-          "陪小蛙休息一会儿。自然呼吸，放松身体，轻轻看着小蛙，不需要按任何按钮。" in cal)
+          "陪小蛙休息一会儿。慢慢吸气，慢慢呼气，让身体放轻松，轻轻看看小蛙就好，不用按任何按钮。" in cal)
     check("教学按钮统一为确认跳跃", "确认跳跃" in cal and "点一下，陪小蛙起跳" not in cal)
     check("教学从 10% 起、6% 金区与 2.5s 通过窗口",
           "TUT_PRESET" in cal and "start: 10" in cal and "zoneLo: 58" in cal
@@ -117,7 +117,7 @@ def main():
     check("教学防连点/长按/按键重复",
           "tapLockSec" in cal and "e.repeat" in cal and "tutLockUntil" in cal
           and "spaceHeld" in cal and "unbindCalibrationInput" in cal)
-    check("教学明确提前/连续操作不加分", "提前操作或连续操作" in cal)
+    check("教学明确提前/连续操作不加分", "按得太早、一直按" in cal and "不会让脑电分数变高" in cal)
     check("校准音乐暂停与恢复", "pauseMusicForCalibration" in cal and "restoreMusicAfterCalibration" in cal)
     check("提交 daily_v4 与刺激/教学上下文",
           'protocol: "daily_v4"' in cal and "stimulus_condition" in cal and "teaching: state.teaching" in cal)

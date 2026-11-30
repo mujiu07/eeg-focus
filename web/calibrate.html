@@ -67,15 +67,7 @@
       position: relative;
     }
     #calm-pond { width:100%; height:100%; display:block; }
-    .calm-note {
-      position:absolute; left:50%; bottom:10px; transform:translateX(-50%);
-      padding:4px 12px; border-radius:999px;
-      background:rgba(255,255,255,.72); color:#2f6e80;
-      font-size:11.5px; font-weight:700; white-space:nowrap;
-      backdrop-filter: blur(4px);
-    }
     #running.is-tutorial .calm-frame { max-width: 400px; }
-    #running.is-tutorial .calm-note { display: none; }
     #running.is-tutorial .calib-info { margin-top: 8px; }
     /* 教学卡片自带标题/反馈，隐藏重复的引导胶囊，避免 900px 高视口被截断。 */
     #running.is-tutorial .guide-pill { display: none; }
@@ -178,7 +170,7 @@
           <div class="logo-badge" data-icon="activity" aria-hidden="true"></div>
           <div>
             <h1>脑电校准</h1>
-            <div class="slogan" id="calib-slogan">先陪小蛙坐一会儿，再练习一次蓄力</div>
+            <div class="slogan" id="calib-slogan">先陪小蛙坐一会儿，再练习一次起跳</div>
           </div>
         </div>
       </div>
@@ -191,7 +183,7 @@
         </div>
         <div class="guide-text" style="margin:6px 0 2px">准备好了吗？</div>
         <p class="hint" id="idle-hint" style="font-size:15.5px;max-width:520px">
-          先在固定池塘边安静睁眼观察 30 秒，再练习一次「确认跳跃」。不会计分，也不发商城币。
+          先在池塘边安静睁眼看 30 秒，再练习一次「确认跳跃」。
         </p>
         <div class="btn-row" style="margin-top:14px">
           <button id="btn-start" class="btn btn-primary">开始校准</button>
@@ -203,11 +195,10 @@
       <div class="stage hidden" id="running">
         <div class="calm-frame" id="calm-frame">
           <canvas id="calm-pond" aria-label="小蛙在池塘荷叶上安静休息"></canvas>
-          <span class="calm-note">固定池塘 · 低刺激 · 睁眼观察</span>
         </div>
         <div class="breath-ball"></div>
         <div class="calib-info">
-          <div class="guide-pill" id="guide">陪小蛙休息一会儿。自然呼吸，放松身体，轻轻看着小蛙，不需要按任何按钮。</div>
+          <div class="guide-pill" id="guide">陪小蛙休息一会儿。慢慢吸气，慢慢呼气，让身体放轻松，轻轻看看小蛙就好，不用按任何按钮。</div>
           <div class="cd-row">
             <span class="cd-label">还剩</span>
             <span class="countdown" id="countdown">—</span>
@@ -225,7 +216,7 @@
           <div class="stage-progress" aria-label="校准进度"><i id="stage-fill"></i></div>
           <div class="tutorial-card hidden" id="tutorial-game">
             <span class="tut-demo-badge" id="tut-demo-badge">练习</span>
-            <div class="guide-text" style="font-size:17px" id="tut-title">看着能量条，耐心等待</div>
+            <div class="guide-text" style="font-size:17px" id="tut-title">看着能量条，耐心等一等</div>
             <div class="tut-track" id="tut-track" aria-label="能量条，进入金色区域后确认跳跃">
               <div class="tut-fill" id="tut-fill"></div>
               <div class="tut-zone" id="tut-zone"></div>
@@ -236,7 +227,7 @@
             </p>
             <p class="tut-feedback" id="tut-feedback" role="status" aria-live="polite"></p>
             <p class="tut-hint">
-              能量条进入 <b>金色区域</b> 后，点击按钮或按空格键一次；提前操作或连续操作都<b>不会提高脑电分数</b>。这只是练习，不计分，也不发商城币。
+              看到能量条走到 <b>金色区域</b>，再点一下按钮，或者按一次空格键；按得太早、一直按，都<b>不会让脑电分数变高</b>。
             </p>
           </div>
           <p id="calib-signal" class="hint" role="status"></p>
@@ -257,9 +248,9 @@
       <!-- 校准结果生成中（倒计时结束 → 结果返回的间隔） -->
       <div class="stage hidden" id="loading">
         <div class="idle-icon" data-icon="sparkles" aria-hidden="true"></div>
-        <div class="guide-text" style="margin:8px 0 2px">校准结果生成中，请稍候。</div>
+        <div class="guide-text" style="margin:8px 0 2px">正在算今天的状态，请稍等。</div>
         <div class="loading-bar"><div class="loading-fill"></div></div>
-        <p class="hint" style="font-size:14px">正在按你今天的状态定分数……</p>
+        <p class="hint" style="font-size:14px">小蛙马上就好……</p>
       </div>
 
       <!-- 校准完成 -->
@@ -276,7 +267,7 @@
           今日校准有效：同一天、同一设备可连续使用；换设备、重新佩戴或明天需要重新校准。
         </p>
         <p class="calib-mode-note" id="done-protocol">
-          本次采用校准协议 v4：低刺激固定池塘、睁眼观察 + 受控蓄力教学；它是游戏校准基线，不是严格无刺激静息脑电。
+          这次用的是校准协议 v4：在安静的池塘边睁眼看一会儿，再练习几次起跳。它只是给游戏用的基线，不是医院里的静息脑电检查。
         </p>
         <div class="btn-row" style="margin-top:10px">
           <button id="btn-play" class="btn btn-primary">选择时长 →</button>
@@ -576,7 +567,7 @@
       tapLockSec: 0.12,
       inputHint: "点击按钮或按空格键",
     };
-    const CALM_GUIDE = "陪小蛙休息一会儿。自然呼吸，放松身体，轻轻看着小蛙，不需要按任何按钮。";
+    const CALM_GUIDE = "陪小蛙休息一会儿。慢慢吸气，慢慢呼气，让身体放轻松，轻轻看看小蛙就好，不用按任何按钮。";
     let tutorialRaf = 0;
     let lastPointerType = "mouse";
 
@@ -659,7 +650,7 @@
       state.stageWindows.natural = { start: state.stageStartT, end: null };
       $("running").classList.remove("is-tutorial");
       $("guide").textContent = CALM_GUIDE;
-      $("calib-signal").textContent = "正在记录今天的睁眼观察状态…";
+      $("calib-signal").textContent = "正在记录你今天安静看小蛙时的状态…";
       $("countdown").textContent = String(STAGE_CFG.natural);
       $("focus-bar-wrap").classList.add("hidden");
       $("tutorial-game").classList.add("hidden");
@@ -676,13 +667,13 @@
       $("running").classList.add("is-tutorial");
       $("tutorial-game").classList.remove("hidden", "is-demo");
       $("tut-demo-badge").textContent = "练习";
-      $("tut-title").textContent = "看着能量条，耐心等待";
+      $("tut-title").textContent = "看着能量条，耐心等一等";
       $("tut-tap").textContent = "确认跳跃";
       $("tut-tap").disabled = false;
       $("tut-tap").setAttribute("aria-disabled", "false");
-      setTutFeedback("能量条进入金色区域后，点击按钮或按空格键。", "");
-      $("guide").textContent = "看着能量条，耐心等待";
-      $("calib-signal").textContent = "现在开始采集教学阶段的 30 秒有效信号；操作只记录时机，不计分。";
+      setTutFeedback("等金色区域到了，再点一下按钮或按一下空格键。", "");
+      $("guide").textContent = "看着能量条，耐心等一等";
+      $("calib-signal").textContent = "现在开始记录小蛙休息时的脑电信号；你按的每个动作只会记下时间。";
       $("countdown").textContent = String(STAGE_CFG.tutorial);
       stageFill(0, STAGE_CFG.tutorial);
       bindCalibrationInput();
@@ -704,12 +695,12 @@
       $("tut-tap").textContent = "确认跳跃";
       $("tut-track").classList.remove("jumped");
       setTutTrack(TUT_PRESET.start, TUT_PRESET.zoneLo, TUT_PRESET.zoneHi, false);
-      $("tut-title").textContent = "看着能量条，耐心等待";
-      $("guide").textContent = "看着能量条，耐心等待";
+      $("tut-title").textContent = "看着能量条，耐心等一等";
+      $("guide").textContent = "看着能量条，耐心等一等";
       if (first) {
-        setTutFeedback("等金色区域到了，再按空格键或点按钮。", "");
+        setTutFeedback("等一等，看到金色区域再点按钮或按空格键。", "");
       } else {
-        setTutFeedback("准备好了就等下一次金色区域。", "");
+        setTutFeedback("准备好啦，我们再等一次金色区域。", "");
       }
     }
 
@@ -726,7 +717,7 @@
           setTutTrack(TUT_PRESET.zoneLo, TUT_PRESET.zoneLo, TUT_PRESET.zoneHi, true);
           $("tut-title").textContent = "现在，确认跳跃！";
           $("guide").textContent = "现在，确认跳跃！";
-          setTutFeedback("按空格键或点按钮，一次就够。", "");
+          setTutFeedback("点一下按钮，或者按一下空格键，一下就好。", "");
           addTutorialEvent("zone_enter", { in_zone: true, source: "system" });
         } else {
           setTutTrack(charge, TUT_PRESET.zoneLo, TUT_PRESET.zoneHi, false);
@@ -751,9 +742,9 @@
           state.tutLockUntil = now + TUT_PRESET.resetSec * 1000;
           $("tut-tap").disabled = true;
           $("tut-tap").setAttribute("aria-disabled", "true");
-          $("tut-title").textContent = "错过了也没关系，再试一次";
-          $("guide").textContent = "错过了也没关系，再试一次";
-          setTutFeedback("错过了也没关系，再试一次。", "warn");
+          $("tut-title").textContent = "没关系，我们再来一次";
+          $("guide").textContent = "没关系，我们再来一次";
+          setTutFeedback("没关系呀，我们再来一次。", "warn");
         }
       } else if (state.tutPhase === "jump") {
         if (now - state.tutJumpStart >= TUT_PRESET.jumpSec * 1000) {
@@ -792,7 +783,7 @@
             state.currentT + 0.5, { source: source || "mouse", accepted: false }),
         });
         setTutFeedback("还没到金色区域，再等一等；刚才不会扣分，也不会重置。", "warn");
-        $("guide").textContent = "看着能量条，耐心等待";
+        $("guide").textContent = "看着能量条，耐心等一等";
         return;
       }
       state.tutTapped = true;
@@ -817,7 +808,7 @@
       $("tut-track").classList.add("jumped");
       const hopped = calmPond?.hop();
       if (!hopped && calmPond) calmPond.refresh();
-      setTutFeedback("跳得好！教学不计分，也不会发商城币。", "good");
+      setTutFeedback("", "");
       $("guide").textContent = "跳得好！动画结束后会回到 10%，再练一次。";
     }
 
@@ -892,7 +883,7 @@
       stageFill(state.stageValid, target);
       if (state.stage === "natural") {
         if (!valid) $("calib-signal").textContent = "信号有点不稳，先调整一下也没关系。";
-        else $("calib-signal").textContent = "正在记录今天的睁眼观察状态…";
+        else $("calib-signal").textContent = "正在记录你今天安静看小蛙时的状态…";
         if (state.stageValid >= target) startTutorial();
         else if (state.currentT - state.stageStartT >= STAGE_CFG.max) {
           if (state.stageValid >= STAGE_CFG.min) startTutorial();
@@ -999,13 +990,13 @@
         slogan.textContent = testMode
           ? (testMode === "replay" ? "EDF 回放验证" : "手动模拟校准") + " · 开发者模式"
           : params.get("reason") === "expired" || params.get("reason") === "daily" ? "今天的校准需要重做一次"
-          : "先陪小蛙坐一会儿，再玩一次蓄力";
+          : "先陪小蛙坐一会儿，再玩一次起跳";
       }
       const el = document.getElementById("idle-hint");
       if (el) {
         el.textContent = testMode
           ? "开发者测试会走同一套阶段流程；测试校准不会建立真实儿童的长期参考基线。"
-          : "先在固定池塘边安静睁眼观察 30 秒，再练习一次「确认跳跃」。不会计分，也不发商城币。";
+          : "先在池塘边安静睁眼看 30 秒，再练习一次「确认跳跃」。";
       }
     }
     syncIdleCopy();

@@ -146,7 +146,7 @@ def main():
           "const progress = Math.min(1, elapsed / TUT_PRESET.zoneSec)" in cal
           and "(TUT_PRESET.zoneHi - TUT_PRESET.zoneLo) * progress" in cal)
     check("超时只平滑重置、不自动跳跃",
-          "addTutorialEvent(\"timeout\"" in cal and "错过了也没关系，再试一次" in cal
+          "addTutorialEvent(\"timeout\"" in cal and "没关系，我们再来一次" in cal
           and "state.tutPhase = \"reset\"" in cal)
     check("正确操作才触发一次原地跳跃",
           "addTutorialEvent(\"jump_start\"" in cal and "calmPond?.hop()" in cal)
