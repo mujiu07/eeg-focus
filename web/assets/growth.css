@@ -187,6 +187,26 @@
   filter: drop-shadow(0 8px 8px rgba(35,88,71,.16));
 }
 
+/* v1.9.6：成长日记主场景直接放装扮系统的完整视口（含头饰/背饰/光效）。
+   视口比旧头像素材略大，保持原有角色显示尺寸；overflow 只做可见溢出，
+   让帽子、翅膀和光效不会被 92px 方框裁掉。 */
+.growth-frog-scene .frog-emoji .dress-frog {
+  width: 104px;
+  height: 104px;
+  display: block;
+  overflow: visible;
+}
+
+/* 最近七天的迷你小蛙同步当前穿搭；20px 仍保留完整 SVG 视口。 */
+.growth-day .dress-frog {
+  width: 20px;
+  height: 20px;
+  display: block;
+  margin: 0 auto;
+  overflow: visible;
+  filter: drop-shadow(0 1px 1px rgba(35, 88, 71, .12));
+}
+
 .growth-frog-scene .ripple {
   position: absolute;
   border: 1.5px solid rgba(255,255,255,.45);

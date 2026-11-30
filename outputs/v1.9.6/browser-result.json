@@ -1,0 +1,342 @@
+{
+  "passed": 18,
+  "failed": [],
+  "evidence": {
+    "default": {
+      "name": "小满",
+      "wearing": {
+        "skin": null,
+        "hat": null,
+        "face": null,
+        "chest": null,
+        "neck": null,
+        "hand": null,
+        "back": null,
+        "aura": null
+      },
+      "shapeCount": 10,
+      "viewBox": "-44 -50 88 92",
+      "host": {
+        "w": 92,
+        "h": 92
+      },
+      "svg": {
+        "w": 104,
+        "h": 104,
+        "left": 1060,
+        "right": 1164,
+        "top": 243,
+        "bottom": 347
+      },
+      "scene": {
+        "left": 924,
+        "right": 1288,
+        "top": 145,
+        "bottom": 457
+      },
+      "mini": 7,
+      "miniSizes": [
+        20,
+        20,
+        20,
+        20,
+        20,
+        20,
+        20
+      ],
+      "overflow": false
+    },
+    "single": {
+      "name": "小满",
+      "wearing": {
+        "skin": null,
+        "hat": "hat-leaf",
+        "face": null,
+        "chest": null,
+        "neck": null,
+        "hand": null,
+        "back": null,
+        "aura": null
+      },
+      "shapeCount": 16,
+      "viewBox": "-44 -50 88 92",
+      "host": {
+        "w": 92,
+        "h": 92
+      },
+      "svg": {
+        "w": 104,
+        "h": 104,
+        "left": 1060,
+        "right": 1164,
+        "top": 243,
+        "bottom": 347
+      },
+      "scene": {
+        "left": 924,
+        "right": 1288,
+        "top": 145,
+        "bottom": 457
+      },
+      "mini": 7,
+      "miniSizes": [
+        20,
+        20,
+        20,
+        20,
+        20,
+        20,
+        20
+      ],
+      "overflow": false
+    },
+    "multi": {
+      "name": "小满",
+      "wearing": {
+        "skin": null,
+        "hat": "hat-leaf",
+        "face": "face-star",
+        "chest": null,
+        "neck": "neck-scarf",
+        "hand": null,
+        "back": null,
+        "aura": null
+      },
+      "shapeCount": 25,
+      "viewBox": "-44 -50 88 92",
+      "host": {
+        "w": 92,
+        "h": 92
+      },
+      "svg": {
+        "w": 104,
+        "h": 104,
+        "left": 1060,
+        "right": 1164,
+        "top": 243,
+        "bottom": 347
+      },
+      "scene": {
+        "left": 924,
+        "right": 1288,
+        "top": 145,
+        "bottom": 457
+      },
+      "mini": 7,
+      "miniSizes": [
+        20,
+        20,
+        20,
+        20,
+        20,
+        20,
+        20
+      ],
+      "overflow": false
+    },
+    "cleared": {
+      "name": "小满",
+      "wearing": {
+        "skin": null,
+        "hat": null,
+        "face": null,
+        "chest": null,
+        "neck": null,
+        "hand": null,
+        "back": null,
+        "aura": null
+      },
+      "shapeCount": 10,
+      "viewBox": "-44 -50 88 92",
+      "host": {
+        "w": 92,
+        "h": 92
+      },
+      "svg": {
+        "w": 104,
+        "h": 104,
+        "left": 1060,
+        "right": 1164,
+        "top": 243,
+        "bottom": 347
+      },
+      "scene": {
+        "left": 924,
+        "right": 1288,
+        "top": 145,
+        "bottom": 457
+      },
+      "mini": 7,
+      "miniSizes": [
+        20,
+        20,
+        20,
+        20,
+        20,
+        20,
+        20
+      ],
+      "overflow": false
+    },
+    "profile_c": {
+      "name": "小禾",
+      "wearing": {
+        "skin": "skin-sky",
+        "hat": "hat-crown",
+        "face": null,
+        "chest": null,
+        "neck": null,
+        "hand": null,
+        "back": "back-wing",
+        "aura": "aura-glow"
+      },
+      "shapeCount": 22,
+      "viewBox": "-44 -50 88 92",
+      "host": {
+        "w": 92,
+        "h": 92
+      },
+      "svg": {
+        "w": 104,
+        "h": 104,
+        "left": 1060,
+        "right": 1164,
+        "top": 243,
+        "bottom": 347
+      },
+      "scene": {
+        "left": 924,
+        "right": 1288,
+        "top": 145,
+        "bottom": 457
+      },
+      "mini": 1,
+      "miniSizes": [
+        20
+      ],
+      "overflow": false
+    },
+    "home": {
+      "wearing": {
+        "skin": "skin-sky",
+        "hat": "hat-crown",
+        "face": null,
+        "chest": null,
+        "neck": null,
+        "hand": null,
+        "back": "back-wing",
+        "aura": "aura-glow"
+      },
+      "svg_len": 2176,
+      "outfit_nodes": 5
+    },
+    "game": {
+      "href": "http://127.0.0.1:8020/game.html?demo=1&dev=1&sec=60",
+      "wearing": {
+        "skin": "skin-sky",
+        "hat": "hat-crown",
+        "face": null,
+        "chest": null,
+        "neck": null,
+        "hand": null,
+        "back": "back-wing",
+        "aura": "aura-glow"
+      },
+      "cue": true,
+      "opaque": 3122,
+      "start": "cue cue--start show"
+    },
+    "sizes": [
+      {
+        "size": [
+          1920,
+          1080
+        ],
+        "overflow": false,
+        "svg": {
+          "w": 104,
+          "h": 104,
+          "left": 1300,
+          "right": 1404,
+          "top": 243,
+          "bottom": 347
+        },
+        "mini": [
+          20
+        ]
+      },
+      {
+        "size": [
+          1440,
+          1000
+        ],
+        "overflow": false,
+        "svg": {
+          "w": 104,
+          "h": 104,
+          "left": 1060,
+          "right": 1164,
+          "top": 243,
+          "bottom": 347
+        },
+        "mini": [
+          20
+        ]
+      },
+      {
+        "size": [
+          1024,
+          768
+        ],
+        "overflow": false,
+        "svg": {
+          "w": 104,
+          "h": 104,
+          "left": 799,
+          "right": 903,
+          "top": 239,
+          "bottom": 343
+        },
+        "mini": [
+          20
+        ]
+      },
+      {
+        "size": [
+          800,
+          700
+        ],
+        "overflow": false,
+        "svg": {
+          "w": 104,
+          "h": 104,
+          "left": 354,
+          "right": 458,
+          "top": 585,
+          "bottom": 689
+        },
+        "mini": [
+          20
+        ]
+      },
+      {
+        "size": [
+          600,
+          760
+        ],
+        "overflow": false,
+        "svg": {
+          "w": 104,
+          "h": 104,
+          "left": 254,
+          "right": 358,
+          "top": 557,
+          "bottom": 661
+        },
+        "mini": [
+          20
+        ]
+      }
+    ]
+  }
+}

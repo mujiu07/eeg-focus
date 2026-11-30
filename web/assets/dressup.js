@@ -1,6 +1,8 @@
 /* ============================================================
    专注小蛙 · 装扮系统
    ------------------------------------------------------------
+   v1.9.6：成长日记直接复用 frogSvg()，与首页/游戏读取同一份
+   wearing、肤色、图层顺序与光效配色，不再单独维护角色状态。
    · 图鉴：展示全部装扮的外观、名称、获取途径；未获得灰显
    · 装扮：自由搭配，同一类别同时只能穿戴一件（打开面板默认停在这一页）
    · 肤色：只替换青蛙本体的配色，不叠加形状，眼睛与瞳孔保持原样
@@ -1141,7 +1143,10 @@
   }
 
   // 预览用小蛙：outfit 形如 { hat: "hat-crown" }
-  function frogSvg(outfit) {
+  // options.className 供成长日记等场景复用同一套 SVG 时追加页面样式类；
+  // options.viewBox 保留给需要不同裁切范围的公共场景，默认仍为完整装扮视口。
+  function frogSvg(outfit, options) {
+    const opts = options || {};
     const set = outfit || wearing;
     const back = [];
     const front = [];
@@ -1153,7 +1158,9 @@
     });
     // 流光层画在最前面：贴在身体外缘，绕开五官
     const fx = auraFxSvg(BY_ID[set.aura]);
-    return `<svg class="dress-frog" viewBox="-44 -50 88 92" aria-hidden="true" focusable="false">` +
+    const extraClass = opts.className ? " " + String(opts.className) : "";
+    const viewBox = opts.viewBox || "-44 -50 88 92";
+    return `<svg class="dress-frog${extraClass}" viewBox="${viewBox}" aria-hidden="true" focusable="false">` +
       back.join("") + frogBodySvg(set) + front.join("") + fx + `</svg>`;
   }
 
@@ -2173,11 +2180,23 @@
   }
 
   // ---------- 初始化 ----------
-  function init() {
+  // 从当前档案缓存重新读取穿搭。档案切换（Profile.applyBootstrap）或
+  // 其他标签页改写 bf-outfit 后，页面可立即重绘，不保留上一位档案的搭配。
+  function reload() {
     wearing = readWear();
     readOwned();
     refreshUnlocked();
     applyHeroOutfit();
+    refreshChip();
+    if (mask && !mask.classList.contains("hidden")) {
+      if (tab === "book") renderBook();
+      else renderWear();
+    }
+    return Object.assign({}, wearing);
+  }
+
+  function init() {
+    reload();
 
     const entry = document.getElementById("dressup-entry");
     if (entry) buildChip(entry);
@@ -2213,6 +2232,7 @@
     drawCanvas: drawCanvas,
     drawTrail: drawTrail,
     apply: function () { refreshUnlocked(); applyHeroOutfit(); refreshChip(); },
+    reload: reload,
     // --- 商城 ---
     categories: function () { return CATS.map(c => ({ id: c.id, name: c.name })); },
     shopItems: shopItems,

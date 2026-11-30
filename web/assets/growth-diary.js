@@ -8,6 +8,33 @@
     if (el) el.textContent = value;
   }
 
+  // 直接复用装扮系统的公共 SVG 渲染器，和首页池塘、游戏画布读取同一份
+  // 当前档案 wearing（肤色/头饰/面饰/颈饰/手持/背饰/光效），不另建状态。
+  function frogMarkup(className) {
+    if (window.DressUp && typeof window.DressUp.frogSvg === "function") {
+      return window.DressUp.frogSvg(null, { className: className });
+    }
+    return window.FrogArt ? window.FrogArt.svg({ className: className }) : "";
+  }
+
+  function renderGrowthFrog() {
+    const host = document.getElementById("growth-scene-frog");
+    if (host) host.innerHTML = frogMarkup("growth-diary-frog");
+  }
+
+  // 档案切换、浏览器前进/后退或其他标签页换装后，从当前档案缓存重读穿搭。
+  function refreshOutfit() {
+    if (window.DressUp && typeof window.DressUp.reload === "function") {
+      window.DressUp.reload();
+    }
+    renderGrowthFrog();
+    // 最近七天已经有数据的日期也同步同一套装扮，避免主场景变了、
+    // 迷你小蛙仍保留上一位档案的形象。
+    document.querySelectorAll(".growth-day.has-data .dot").forEach(dot => {
+      dot.innerHTML = frogMarkup("growth-day-frog");
+    });
+  }
+
   function renderRecent(days) {
     const box = document.getElementById("growth-week");
     if (!box) return;
@@ -18,7 +45,7 @@
       return '<div class="growth-day ' + (day.has_data ? "has-data" : "") + '">' +
         '<span class="dow">周' + dows[date.getDay()] + '</span>' +
         '<span class="date">' + C.esc(day.date.slice(5)) + '</span>' +
-        '<span class="dot">' + (day.has_data && window.FrogArt ? window.FrogArt.svg({ className: "growth-day-frog" }) : "·") + '</span>' +
+        '<span class="dot">' + (day.has_data ? frogMarkup("growth-day-frog") : "·") + '</span>' +
         '<span class="mins">' + (day.has_data ? mins + " 分" : "休息") + '</span>' +
         '</div>';
     }).join("");
@@ -80,6 +107,7 @@
     if (!window.Profile || !window.Profile.require("growth.html")) return;
     const profile = window.Profile.active();
     if (profile && profile.nickname) set("growth-name", profile.nickname);
+    renderGrowthFrog();
     try {
       const data = await C.api("/api/growth/diary", { tz_offset_min: C.tz() });
       set("growth-name", (data.user && data.user.nickname) || "小蛙朋友");
@@ -100,6 +128,12 @@
       document.getElementById("growth-error-text").textContent = error.message || "加载失败";
     }
   }
+
+  window.addEventListener("pageshow", refreshOutfit);
+  window.addEventListener("bf:profile", refreshOutfit);
+  window.addEventListener("storage", event => {
+    if (!event.key || event.key === "bf-outfit") refreshOutfit();
+  });
 
   document.addEventListener("DOMContentLoaded", load);
 })();

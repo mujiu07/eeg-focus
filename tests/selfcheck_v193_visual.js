@@ -104,7 +104,8 @@ check("主要页面的小蛙挂载点存在", () => {
   assert.ok(page("profiles").includes('data-frog="profile-hero"'));
   assert.ok(page("profiles").includes("avatarMarkup"));
   assert.ok(page("growth").includes('data-frog="growth-brand"'));
-  assert.ok(page("growth").includes('data-frog="growth-scene"'));
+  assert.ok(page("growth").includes('id="growth-scene-frog"'));
+  assert.ok(page("growth").includes("assets/dressup.js"));
   assert.ok(page("calibrate").includes('data-frog="calibrate"'));
   assert.ok(page("report").includes('data-frog="report-cheer"'));
   assert.ok(page("index").includes('data-frog="inline"'));
@@ -140,10 +141,10 @@ check("公共视觉变量和去重复描边规则存在", () => {
   assert.ok(css.includes("a.stat"));
 });
 
-check("版本、变更记录和开发报告同步到 1.9.5", () => {
-  assert.ok(read("app/server.py").includes('version="1.9.5"'));
-  assert.ok(read("CHANGELOG.md").includes("## v1.9.5"));
-  assert.ok(exists("docs/DEV-REPORT-v1.9.5.md"));
+check("版本、变更记录和开发报告同步到 1.9.6", () => {
+  assert.ok(read("app/server.py").includes('version="1.9.6"'));
+  assert.ok(read("CHANGELOG.md").includes("## v1.9.6"));
+  assert.ok(exists("docs/DEV-REPORT-v1.9.6.md"));
 });
 
 console.log("");
