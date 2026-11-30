@@ -19,17 +19,15 @@
       border:1px solid rgba(58,167,160,.12);
     }
     .tut-demo-badge {
-      display:none; width:max-content; margin:0 auto 8px; padding:4px 12px;
-      border-radius:999px; background:rgba(255,196,45,.22); color:#7a5410;
+      display:block; width:max-content; margin:0 auto 8px; padding:4px 12px;
+      border-radius:999px; background:rgba(255,196,45,.16); color:#7a5410;
       font-size:12px; font-weight:800; letter-spacing:.4px;
     }
-    .tutorial-card.is-demo .tut-demo-badge { display:block; }
     .tut-track {
       position:relative; height:26px; border-radius:999px; background:#e8f5eb;
-      overflow:hidden; margin:12px 0 10px; cursor:pointer;
+      overflow:hidden; margin:12px 0 10px;
       outline:none;
     }
-    .tut-track:focus-visible { box-shadow:0 0 0 3px rgba(58,167,160,.32); }
     .tut-fill { height:100%; width:0; background:linear-gradient(90deg,#9fe3a3,#3aa7a0); transition:width .08s linear; }
     .tut-zone { position:absolute; top:0; bottom:0; background:rgba(255,196,45,.72); border-left:2px solid #f0b429; border-right:2px solid #f0b429; }
     .tut-track.in-zone { box-shadow:0 0 0 2px rgba(240,180,41,.35) inset; }
@@ -38,15 +36,25 @@
       35% { transform:translateY(-4px); }
       70% { transform:translateY(1px); }
     }
-    @media (prefers-reduced-motion: reduce) {
-      .tut-track.jumped { animation:none; }
-    }
     .tut-tap { width:100%; margin-top:4px; }
-    .tut-hint { font-size:13px; color:var(--ink-soft); text-align:center; line-height:1.55; margin-top:7px; }
+    .tut-input-hint { font-size:13.5px; color:var(--ink); font-weight:700; text-align:center; margin:7px 0 0; }
+    .tut-input-hint .touch-only { display:none; }
+    .tut-hint { font-size:13px; color:var(--ink-soft); text-align:center; line-height:1.55; margin-top:6px; }
     .tut-hint b { color:#7a5410; }
     .tut-feedback { min-height:20px; font-size:13.5px; font-weight:700; color:var(--ink); text-align:center; margin:6px 0 0; }
     .tut-feedback.good { color:#287d4b; }
     .tut-feedback.warn { color:#9a6710; }
+    .calib-idle-art { position:relative; width:132px; height:108px; display:grid; place-items:center; }
+    .calib-idle-art .calib-moon { position:absolute; top:0; right:6px; font-size:30px; opacity:.8; }
+    .calib-idle-art .calib-frog { width:86px; height:86px; display:grid; place-items:center; }
+    .calib-idle-art .calib-frog .dress-frog { width:100%; height:100%; display:block; }
+    @media (pointer: coarse) {
+      .tut-input-hint .key-only { display:none; }
+      .tut-input-hint .touch-only { display:inline; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .tut-track.jumped { animation:none; }
+    }
     .calib-hero { position: relative; padding: 22px 26px 20px; }
     .calib-header { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
 
@@ -140,6 +148,7 @@
   <link rel="stylesheet" href="assets/icons/icons.css">
   <link rel="stylesheet" href="assets/visual-v193.css">
   <link rel="stylesheet" href="assets/readability-v195.css">
+  <link rel="stylesheet" href="assets/dressup.css">
 </head>
 <body>
   <div class="bubbles"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
@@ -169,7 +178,7 @@
           <div class="logo-badge" data-icon="activity" aria-hidden="true"></div>
           <div>
             <h1>脑电校准</h1>
-            <div class="slogan" id="calib-slogan">先跟着视频放松一会儿</div>
+            <div class="slogan" id="calib-slogan">先陪小蛙坐一会儿，再练习一次蓄力</div>
           </div>
         </div>
       </div>
@@ -178,11 +187,11 @@
       <div class="stage" id="idle">
         <div class="calib-idle-art" aria-hidden="true">
           <span class="calib-moon" data-icon="moon"></span>
-          <span class="calib-frog" data-frog="calibrate"></span>
+          <span class="calib-frog" id="calib-idle-frog"></span>
         </div>
         <div class="guide-text" style="margin:6px 0 2px">准备好了吗？</div>
         <p class="hint" id="idle-hint" style="font-size:15.5px;max-width:520px">
-          先在固定池塘边安静睁眼观察 30 秒，再看一遍演示并练习一次「确认跳跃」。不会计分，也不发商城币。
+          先在固定池塘边安静睁眼观察 30 秒，再练习一次「确认跳跃」。不会计分，也不发商城币。
         </p>
         <div class="btn-row" style="margin-top:14px">
           <button id="btn-start" class="btn btn-primary">开始校准</button>
@@ -215,16 +224,19 @@
           </div>
           <div class="stage-progress" aria-label="校准进度"><i id="stage-fill"></i></div>
           <div class="tutorial-card hidden" id="tutorial-game">
-            <span class="tut-demo-badge" id="tut-demo-badge">先看一遍</span>
+            <span class="tut-demo-badge" id="tut-demo-badge">练习</span>
             <div class="guide-text" style="font-size:17px" id="tut-title">看着能量条，耐心等待</div>
-            <div class="tut-track" id="tut-track" role="button" tabindex="0" aria-label="能量条，进入金色区域后确认跳跃">
+            <div class="tut-track" id="tut-track" aria-label="能量条，进入金色区域后确认跳跃">
               <div class="tut-fill" id="tut-fill"></div>
               <div class="tut-zone" id="tut-zone"></div>
             </div>
             <button class="btn btn-primary tut-tap" id="tut-tap" type="button">确认跳跃</button>
+            <p class="tut-input-hint" id="tut-input-hint">
+              <span class="key-only">点击按钮或按空格键</span><span class="touch-only">轻触按钮确认跳跃</span>
+            </p>
             <p class="tut-feedback" id="tut-feedback" role="status" aria-live="polite"></p>
             <p class="tut-hint">
-              能量条进入 <b>金色区域</b> 后，点一次「确认跳跃」；提前点或连续点击都<b>不会提高脑电分数</b>。这只是练习，不计分，也不发商城币。
+              能量条进入 <b>金色区域</b> 后，点击按钮或按空格键一次；提前操作或连续操作都<b>不会提高脑电分数</b>。这只是练习，不计分，也不发商城币。
             </p>
           </div>
           <p id="calib-signal" class="hint" role="status"></p>
@@ -264,7 +276,7 @@
           今日校准有效：同一天、同一设备可连续使用；换设备、重新佩戴或明天需要重新校准。
         </p>
         <p class="calib-mode-note" id="done-protocol">
-          本次采用新版 v3 协议：低刺激固定池塘、睁眼观察 + 预设演示教学；它是游戏校准基线，不是严格无刺激静息脑电。
+          本次采用校准协议 v4：低刺激固定池塘、睁眼观察 + 受控蓄力教学；它是游戏校准基线，不是严格无刺激静息脑电。
         </p>
         <div class="btn-row" style="margin-top:10px">
           <button id="btn-play" class="btn btn-primary">选择时长 →</button>
@@ -304,15 +316,52 @@
   <script src="assets/api.js"></script>
   <script src="assets/profile-bridge.js"></script>
   <script src="assets/pond-effects.js"></script>
+  <script src="assets/dressup.js"></script>
   <script src="assets/calm-pond.js"></script>
   <script src="assets/frog/frog-art.js"></script>
   <script src="assets/achievements.js"></script>
   <script>
     const $ = id => document.getElementById(id);
     const state = { session: null, es: null, running: false, done: false,
-      tutorialEvents: [], teaching: null, musicWasPlaying: false };
+      tutorialEvents: [], teaching: null, musicWasPlaying: false,
+      profileUserId: null, calibrationOutfit: null,
+      tutPhase: "idle", tutCharge: 10, tutRoundStart: 0, tutZoneStart: 0,
+      tutTapped: false, tutLockUntil: 0, tutJumpStart: 0, tutResetStart: 0,
+      tutResetFrom: 10, interactionWindows: [] };
     let leaving = false;
+    let spaceHeld = false;
     const calmPond = window.CalmPond ? CalmPond.create($("calm-pond")) : null;
+
+    function renderIdleFrog() {
+      const host = $("calib-idle-frog");
+      if (!host) return;
+      if (window.DressUp && typeof DressUp.frogSvg === "function") {
+        host.innerHTML = DressUp.frogSvg();
+      } else if (window.FrogArt) {
+        host.innerHTML = FrogArt.svg();
+      }
+    }
+
+    function refreshOutfit() {
+      if (!state.running && window.DressUp && typeof DressUp.reload === "function") {
+        DressUp.reload();
+      }
+      renderIdleFrog();
+      if (!state.running && calmPond) {
+        state.calibrationOutfit = window.DressUp ? DressUp.wearing() : null;
+        calmPond.setOutfit(state.calibrationOutfit);
+      }
+    }
+
+    // 优先用服务端档案快照校正本地 bf-outfit；失败时保留当前缓存，不阻塞校准。
+    async function refreshActiveProfile() {
+      if (testMode || !Profile.userId()) return;
+      try {
+        const data = await API.get(`/api/profiles/${encodeURIComponent(Profile.userId())}/bootstrap`);
+        Profile.applyBootstrap(data);
+      } catch (_) { /* 使用现有缓存 */ }
+      refreshOutfit();
+    }
 
     // 校准期间暂停背景音乐；结束、取消或出错后恢复进入前的播放设置。
     function pauseMusicForCalibration() {
@@ -379,6 +428,29 @@
       return pairs || [];
     }) : null;
 
+    // 首次进入和从档案页返回时，用服务端快照校正当前档案装扮；
+    // 校准进行中不改变已锁定的画面装扮，避免另一个标签页切档案造成串用。
+    document.addEventListener("DOMContentLoaded", () => {
+      refreshOutfit();
+      refreshActiveProfile();
+    });
+    window.addEventListener("bf:profile", () => {
+      renderIdleFrog();
+      if (!state.running && calmPond) {
+        state.calibrationOutfit = window.DressUp ? DressUp.wearing() : null;
+        calmPond.setOutfit(state.calibrationOutfit);
+      }
+    });
+    window.addEventListener("storage", e => {
+      if (e.key && !["bf-outfit", "bf-owned", "bf-active-user"].includes(e.key)) return;
+      if (!state.running) {
+        refreshOutfit();
+      } else {
+        // 校准中不重读 bf-outfit / 光效颜色，Canvas 保持开始时的档案快照。
+        // 页面刷新、重新进入或校准结束后再读取最新档案。
+      }
+    });
+
     startButton.addEventListener("click", async () => {
       $("calib-error").classList.add("hidden");
       startButton.disabled = true;
@@ -387,6 +459,8 @@
       startButton.textContent = "正在连接…";
       const mode = sourceSelect.value;
       try {
+        // 先校准当前档案快照（服务端优先），避免用旧标签页缓存锁定错装扮。
+        await refreshActiveProfile();
         const pair = mode === "replay" ? (await replayPairs)[0] : null;
         const profileUser = testMode ? null : Profile.userId();
         const body = mode === "replay"
@@ -429,6 +503,9 @@
       state.es?.close();
       state.es = null;
       state.running = false;
+      cancelAnimationFrame(tutorialRaf);
+      tutorialRaf = 0;
+      unbindCalibrationInput();
       calmPond?.stop();
       restoreMusicAfterCalibration();
       const session = state.session;
@@ -484,25 +561,52 @@
       el.replaceChildren(dot, txt);
     }
 
-    // v1.9.4 四阶段：设备检查 → 平静观察 30s → 预设演示 + 游戏教学 30s → 计算结果。
-    // 页面停留时间不是有效时间：只有 valid 帧的相邻间隔才累计；演示阶段不计入教学窗口。
+    // v1.9.7 四阶段：设备检查 → 平静观察 30s → 受控蓄力教学 30s → 计算结果。
+    // 页面停留时间不是有效时间：只有 valid 帧的相邻间隔才累计；
+    // 教学阶段从 10% 开始，按固定预设速度推进，不读取尚未建立的每日基线。
     const STAGE_CFG = { natural: 30, tutorial: 30, max: 75, min: 20 };
-    // 教学使用固定预设进度，不读取每日基线，也不产生正式积分/金币/难度调整。
     const TUT_PRESET = {
-      start: 15, zoneLo: 58, zoneHi: 74, chargePerSec: 26,
-      zoneHoldSec: 2.5, tapLockSec: 0.9, jumpSec: 0.8,
+      start: 10,
+      zoneLo: 58,
+      zoneHi: 64,                 // 金色区域固定 6%
+      preZonePerSec: 12,
+      zoneSec: 2.5,               // 完整穿过金区 2.5 秒
+      jumpSec: 0.9,               // 原地跳跃与落地缓冲
+      resetSec: 0.45,             // 超时/结束后平滑回到 10%
+      tapLockSec: 0.12,
+      inputHint: "点击按钮或按空格键",
     };
     const CALM_GUIDE = "陪小蛙休息一会儿。自然呼吸，放松身体，轻轻看着小蛙，不需要按任何按钮。";
     let tutorialRaf = 0;
+    let lastPointerType = "mouse";
+
+    // 只读验收钩子：不参与业务判定，供隔离浏览器测试检查动画/输入状态。
+    window.CalibrationDebug = {
+      state,
+      preset: TUT_PRESET,
+      pond: calmPond,
+      snapshot() {
+        return {
+          stage: state.stage,
+          running: state.running,
+          phase: state.tutPhase,
+          charge: Math.round(state.tutCharge * 100) / 100,
+          tapped: !!state.tutTapped,
+          events: state.tutorialEvents.slice(),
+          interactionWindows: state.interactionWindows.slice(),
+          pond: calmPond ? calmPond.snapshot() : null,
+        };
+      },
+    };
 
     function stageFill(validSec, target) {
       $("stage-fill").style.width = Math.max(0, Math.min(100, validSec / target * 100)) + "%";
     }
 
     function setTutTrack(charge, zoneLo, zoneHi, inZone) {
-      state.tutCharge = Math.round(charge);
+      state.tutCharge = Math.max(0, Math.min(100, Number(charge) || 0));
       state.tutZone = [zoneLo, zoneHi];
-      $("tut-fill").style.width = Math.max(0, Math.min(100, charge)) + "%";
+      $("tut-fill").style.width = state.tutCharge + "%";
       $("tut-zone").style.left = zoneLo + "%";
       $("tut-zone").style.width = (zoneHi - zoneLo) + "%";
       $("tut-track").classList.toggle("in-zone", !!inZone);
@@ -513,6 +617,38 @@
       el.textContent = text || "";
       el.classList.toggle("good", kind === "good");
       el.classList.toggle("warn", kind === "warn");
+    }
+
+    function addTutorialEvent(kind, extra) {
+      const t = Number.isFinite(Number(state.currentT)) ? Number(state.currentT) : 0;
+      const ev = Object.assign({
+        kind,
+        t: Math.round(t * 1000) / 1000,
+        at_ms: Date.now(),
+        perf_ms: Math.round(performance.now() * 10) / 10,
+        charge: Math.round(state.tutCharge * 100) / 100,
+        zone_lo: TUT_PRESET.zoneLo,
+        zone_hi: TUT_PRESET.zoneHi,
+        in_zone: state.tutPhase === "zone",
+        accepted: false,
+        source: "system",
+        demo: false,
+      }, extra || {});
+      state.tutorialEvents.push(ev);
+      return ev;
+    }
+
+    function addInteractionWindow(kind, startT, endT, extra) {
+      const from = Math.max(0, Number(startT) || 0);
+      const to = Math.max(from, Number(endT) || from);
+      const win = Object.assign({
+        kind,
+        start_t: Math.round(from * 1000) / 1000,
+        end_t: Math.round(to * 1000) / 1000,
+        note: "仅标记供伪迹分析，不改变去噪、valid 判定或排除策略",
+      }, extra || {});
+      state.interactionWindows.push(win);
+      return win;
     }
 
     function startNatural(firstFrame) {
@@ -532,78 +668,24 @@
 
     function startTutorial() {
       state.stageWindows.natural.end = state.currentT;
-      state.stage = "tutorial_demo";
-      state.stageValid = 0;
-      state.lastT = state.currentT;
-      // 演示窗口不写入 stage_windows，保证教学采集不含演示操作。
-      $("guide").textContent = "先看小蛙做一遍：能量条进入金色区域后，再点一次「确认跳跃」。";
-      $("calib-signal").textContent = "演示不计分；正式教学仍会采集 30 秒有效信号。";
-      $("countdown").textContent = "演示";
-      $("running").classList.add("is-tutorial");
-      $("tutorial-game").classList.remove("hidden");
-      $("tutorial-game").classList.add("is-demo");
-      $("tut-demo-badge").textContent = "先看一遍";
-      $("tut-title").textContent = "看着能量条，耐心等待";
-      $("tut-tap").textContent = "确认跳跃";
-      $("tut-tap").disabled = false;
-      setTutFeedback("演示中，不需要点击。", "");
-      stageFill(0, STAGE_CFG.tutorial);
-      setTutTrack(TUT_PRESET.start, TUT_PRESET.zoneLo, TUT_PRESET.zoneHi, false);
-      runTutorialDemo(performance.now());
-    }
-
-    function runTutorialDemo(t0) {
-      state.tutDemoTapped = false;
-      let demoJumped = false;
-      function step(ts) {
-        if (state.stage !== "tutorial_demo") return;
-        const t = (ts - t0) / 1000;
-        const charge = Math.min(TUT_PRESET.zoneLo,
-          TUT_PRESET.start + (TUT_PRESET.zoneLo - TUT_PRESET.start) * Math.min(1, t / 1.8));
-        const inZone = charge >= TUT_PRESET.zoneLo;
-        setTutTrack(charge, TUT_PRESET.zoneLo, TUT_PRESET.zoneHi, inZone);
-        if (inZone && !state.tutDemoTapped) {
-          state.tutDemoTapped = true;
-          $("tut-title").textContent = "现在，点击一次确认跳跃！";
-          setTutFeedback("金色区域到了；这里会自动演示一次跳跃。", "good");
-          setTimeout(() => {
-            if (state.stage !== "tutorial_demo") return;
-            demoJumped = true;
-            $("tut-track").classList.add("jumped");
-            setTimeout(() => $("tut-track").classList.remove("jumped"), 520);
-            calmPond?.hop();
-            state.tutorialEvents.push({
-              t: state.currentT, charge: TUT_PRESET.zoneLo, zone_lo: TUT_PRESET.zoneLo,
-              zone_hi: TUT_PRESET.zoneHi, in_zone: true, accepted: true,
-              demo: true, reaction_sec: 0.4,
-            });
-            setTutFeedback("小蛙跳起来了！正式练习时，一次点击就够。", "good");
-          }, 420);
-        }
-        if (t >= 3.6 && demoJumped) {
-          beginTutorialCapture();
-          return;
-        }
-        if (t > 5.2) { beginTutorialCapture(); return; }
-        tutorialRaf = requestAnimationFrame(step);
-      }
-      $("tut-track").classList.remove("jumped");
-      tutorialRaf = requestAnimationFrame(step);
-    }
-
-    function beginTutorialCapture() {
       state.stage = "tutorial";
       state.stageStartT = state.currentT;
       state.stageValid = 0;
       state.lastT = state.currentT;
       state.stageWindows.tutorial = { start: state.currentT, end: null };
-      $("tutorial-game").classList.remove("is-demo");
-      $("tut-demo-badge").textContent = "轮到你了";
-      setTutFeedback("轮到你了：金色区域到了，再点一次「确认跳跃」。", "");
+      $("running").classList.add("is-tutorial");
+      $("tutorial-game").classList.remove("hidden", "is-demo");
+      $("tut-demo-badge").textContent = "练习";
+      $("tut-title").textContent = "看着能量条，耐心等待";
+      $("tut-tap").textContent = "确认跳跃";
+      $("tut-tap").disabled = false;
+      $("tut-tap").setAttribute("aria-disabled", "false");
+      setTutFeedback("能量条进入金色区域后，点击按钮或按空格键。", "");
       $("guide").textContent = "看着能量条，耐心等待";
-      $("calib-signal").textContent = "现在开始采集教学阶段的 30 秒有效信号。";
+      $("calib-signal").textContent = "现在开始采集教学阶段的 30 秒有效信号；操作只记录时机，不计分。";
       $("countdown").textContent = String(STAGE_CFG.tutorial);
       stageFill(0, STAGE_CFG.tutorial);
+      bindCalibrationInput();
       resetTutorialRound(true);
       tutorialRaf = requestAnimationFrame(tutorialTick);
     }
@@ -614,86 +696,176 @@
       state.tutRoundStart = performance.now();
       state.tutZoneStart = 0;
       state.tutTapped = false;
-      state.tutLockUntil = performance.now() + (first ? 300 : 620);
+      state.tutSource = null;
+      state.tutLockUntil = performance.now() + (first ? 250 : 80);
+      state.tutJumpStart = 0;
+      $("tut-tap").disabled = false;
+      $("tut-tap").setAttribute("aria-disabled", "false");
       $("tut-tap").textContent = "确认跳跃";
       $("tut-track").classList.remove("jumped");
       setTutTrack(TUT_PRESET.start, TUT_PRESET.zoneLo, TUT_PRESET.zoneHi, false);
-      if (!first) {
-        $("tut-title").textContent = "看着能量条，耐心等待";
-        $("guide").textContent = "看着能量条，耐心等待";
+      $("tut-title").textContent = "看着能量条，耐心等待";
+      $("guide").textContent = "看着能量条，耐心等待";
+      if (first) {
+        setTutFeedback("等金色区域到了，再按空格键或点按钮。", "");
+      } else {
         setTutFeedback("准备好了就等下一次金色区域。", "");
       }
     }
 
-    function tutorialTick(ts) {
-      if (state.stage !== "tutorial") return;
+    function tutorialTick() {
+      if (!state.running || state.stage !== "tutorial") return;
       const now = performance.now();
       if (state.tutPhase === "charging") {
         const charge = TUT_PRESET.start +
-          TUT_PRESET.chargePerSec * (now - state.tutRoundStart) / 1000;
+          TUT_PRESET.preZonePerSec * (now - state.tutRoundStart) / 1000;
         if (charge >= TUT_PRESET.zoneLo) {
           state.tutPhase = "zone";
           state.tutZoneStart = now;
           state.tutCharge = TUT_PRESET.zoneLo;
           setTutTrack(TUT_PRESET.zoneLo, TUT_PRESET.zoneLo, TUT_PRESET.zoneHi, true);
-          $("tut-title").textContent = "现在，点击一次确认跳跃！";
-          $("guide").textContent = "现在，点击一次确认跳跃！";
-          setTutFeedback("只点一次就够；连续点击不会提高脑电分数。", "");
+          $("tut-title").textContent = "现在，确认跳跃！";
+          $("guide").textContent = "现在，确认跳跃！";
+          setTutFeedback("按空格键或点按钮，一次就够。", "");
+          addTutorialEvent("zone_enter", { in_zone: true, source: "system" });
         } else {
           setTutTrack(charge, TUT_PRESET.zoneLo, TUT_PRESET.zoneHi, false);
         }
       } else if (state.tutPhase === "zone") {
         const elapsed = (now - state.tutZoneStart) / 1000;
-        if (elapsed > TUT_PRESET.zoneHoldSec) {
-          state.tutPhase = "cooldown";
-          state.tutorialEvents.push({
-            t: state.currentT, charge: TUT_PRESET.zoneLo,
-            zone_lo: TUT_PRESET.zoneLo, zone_hi: TUT_PRESET.zoneHi,
-            in_zone: true, accepted: false, demo: false, reason: "timeout",
+        const progress = Math.min(1, elapsed / TUT_PRESET.zoneSec);
+        const charge = TUT_PRESET.zoneLo +
+          (TUT_PRESET.zoneHi - TUT_PRESET.zoneLo) * progress;
+        setTutTrack(charge, TUT_PRESET.zoneLo, TUT_PRESET.zoneHi, true);
+        if (progress >= 1) {
+          // 超时只平滑重置，不自动跳跃；这是“无自动跳跃”的硬边界。
+          addTutorialEvent("timeout", {
+            in_zone: true, accepted: false, source: "system", reason: "timeout",
+            charge: TUT_PRESET.zoneHi,
+            eeg_window: addInteractionWindow("timeout", state.currentT - 0.2,
+              state.currentT + TUT_PRESET.resetSec + 0.2, { source: "system" }),
           });
-          setTutFeedback("这次没有点到也没关系，下一次再来。", "warn");
-          $("guide").textContent = "没关系，能量条会再涨一次。";
-          setTimeout(() => {
-            if (state.stage === "tutorial" && state.tutPhase === "cooldown") resetTutorialRound(false);
-          }, 900);
+          state.tutPhase = "reset";
+          state.tutResetStart = now;
+          state.tutResetFrom = TUT_PRESET.zoneHi;
+          state.tutLockUntil = now + TUT_PRESET.resetSec * 1000;
+          $("tut-tap").disabled = true;
+          $("tut-tap").setAttribute("aria-disabled", "true");
+          $("tut-title").textContent = "错过了也没关系，再试一次";
+          $("guide").textContent = "错过了也没关系，再试一次";
+          setTutFeedback("错过了也没关系，再试一次。", "warn");
         }
       } else if (state.tutPhase === "jump") {
-        if (now - state.tutJumpStart > 900) resetTutorialRound(false);
+        if (now - state.tutJumpStart >= TUT_PRESET.jumpSec * 1000) {
+          addTutorialEvent("jump_end", {
+            in_zone: true, accepted: true, source: state.tutSource || "system",
+          });
+          addTutorialEvent("land", {
+            in_zone: true, accepted: true, source: state.tutSource || "system",
+          });
+          resetTutorialRound(false);
+        }
+      } else if (state.tutPhase === "reset") {
+        const u = Math.min(1, (now - state.tutResetStart) / (TUT_PRESET.resetSec * 1000));
+        const eased = 1 - Math.pow(1 - u, 2);
+        const charge = state.tutResetFrom + (TUT_PRESET.start - state.tutResetFrom) * eased;
+        setTutTrack(charge, TUT_PRESET.zoneLo, TUT_PRESET.zoneHi, false);
+        if (u >= 1) resetTutorialRound(false);
       }
       tutorialRaf = requestAnimationFrame(tutorialTick);
     }
 
-    function recordTutorialTap() {
-      if (state.stage !== "tutorial" || state.tutPhase === "jump" || state.tutPhase === "cooldown") return;
+    function recordTutorialTap(source) {
+      if (!state.running || state.stage !== "tutorial") return;
       const now = performance.now();
-      // 点击锁：按钮/能量条/键盘共用，防止连点、长按重复触发。
+      if (state.tutPhase === "jump" || state.tutPhase === "reset") return;
+      // 鼠标、触屏、空格共用这一个入口；锁只抑制重复输入，不重置蓄力。
       if (now < (state.tutLockUntil || 0)) return;
       state.tutLockUntil = now + TUT_PRESET.tapLockSec * 1000;
       if (state.tutPhase !== "zone" || state.tutTapped) {
-        state.tutorialEvents.push({
-          t: state.currentT, charge: state.tutCharge ?? 0,
-          zone_lo: TUT_PRESET.zoneLo, zone_hi: TUT_PRESET.zoneHi,
-          in_zone: false, accepted: false, demo: false, reason: "early",
+        addTutorialEvent("input", {
+          in_zone: false,
+          accepted: false,
+          source: source || "mouse",
+          reason: "early",
+          eeg_window: addInteractionWindow("early_input", state.currentT - 0.35,
+            state.currentT + 0.5, { source: source || "mouse", accepted: false }),
         });
-        setTutFeedback("还没到金色区域；提前点击不会加分，也不会提高脑电分数。", "warn");
+        setTutFeedback("还没到金色区域，再等一等；刚才不会扣分，也不会重置。", "warn");
         $("guide").textContent = "看着能量条，耐心等待";
         return;
       }
       state.tutTapped = true;
+      state.tutSource = source || "mouse";
       const reaction = Math.max(0, (now - state.tutZoneStart) / 1000);
-      state.tutorialEvents.push({
-        t: state.currentT, charge: state.tutCharge ?? TUT_PRESET.zoneLo,
-        zone_lo: TUT_PRESET.zoneLo, zone_hi: TUT_PRESET.zoneHi,
-        in_zone: true, accepted: true, demo: false,
+      const jumpWindow = addInteractionWindow("jump", state.currentT - 0.4,
+        state.currentT + TUT_PRESET.jumpSec + 0.5, {
+          source: state.tutSource,
+          accepted: true,
+        });
+      addTutorialEvent("jump_start", {
+        in_zone: true,
+        accepted: true,
+        source: state.tutSource,
         reaction_sec: Math.round(reaction * 1000) / 1000,
+        eeg_window: jumpWindow,
       });
       state.tutPhase = "jump";
       state.tutJumpStart = now;
+      $("tut-tap").disabled = true;
+      $("tut-tap").setAttribute("aria-disabled", "true");
       $("tut-track").classList.add("jumped");
-      calmPond?.hop();
+      const hopped = calmPond?.hop();
+      if (!hopped && calmPond) calmPond.refresh();
       setTutFeedback("跳得好！教学不计分，也不会发商城币。", "good");
-      $("guide").textContent = "跳得好！等下一次金色区域再确认跳跃。";
-      setTimeout(() => $("tut-track").classList.remove("jumped"), 520);
+      $("guide").textContent = "跳得好！动画结束后会回到 10%，再练一次。";
+    }
+
+    function isCalibrationEditable(target) {
+      if (!target) return false;
+      const tag = String(target.tagName || "").toLowerCase();
+      return ["input", "textarea", "select", "option"].includes(tag)
+        || !!target.isContentEditable;
+    }
+
+    function isCalibrationOverlayOpen() {
+      return !!document.querySelector(
+        ".modal-mask:not(.hidden), .dress-mask:not(.hidden), [role='dialog'][aria-modal='true']:not(.hidden)"
+      );
+    }
+
+    function onCalibrationKeyDown(e) {
+      if (!state.running || state.stage !== "tutorial") return;
+      if (!(e.code === "Space" || e.key === " ")) return;
+      // 输入框/弹窗内不劫持空格；教学有效期间其余位置一律阻止页面滚动。
+      if (isCalibrationEditable(e.target) || isCalibrationOverlayOpen()) return;
+      e.preventDefault();
+      if (e.repeat || spaceHeld) return;
+      spaceHeld = true;
+      recordTutorialTap("keyboard");
+    }
+
+    function onCalibrationKeyUp(e) {
+      if (e.code === "Space" || e.key === " ") spaceHeld = false;
+    }
+
+    function onCalibrationBlur() { spaceHeld = false; }
+
+    function bindCalibrationInput() {
+      unbindCalibrationInput();
+      spaceHeld = false;
+      window.addEventListener("keydown", onCalibrationKeyDown, true);
+      window.addEventListener("keyup", onCalibrationKeyUp, true);
+      window.addEventListener("blur", onCalibrationBlur);
+      document.addEventListener("visibilitychange", onCalibrationBlur);
+    }
+
+    function unbindCalibrationInput() {
+      spaceHeld = false;
+      window.removeEventListener("keydown", onCalibrationKeyDown, true);
+      window.removeEventListener("keyup", onCalibrationKeyUp, true);
+      window.removeEventListener("blur", onCalibrationBlur);
+      document.removeEventListener("visibilitychange", onCalibrationBlur);
     }
 
     function onCalibrationFrame(f) {
@@ -744,7 +916,14 @@
       state.lastT = null;
       state.currentT = 0;
       state.tutorialEvents = [];
+      state.interactionWindows = [];
       state.stageWindows = { natural: null, tutorial: null };
+      state.profileUserId = testMode ? null : Profile.userId();
+      // 从当前档案缓存重新读取一次，确保页面刚恢复/首次进入时不会把空穿搭锁定整场校准。
+      if (window.DressUp && typeof DressUp.reload === "function") DressUp.reload();
+      state.calibrationOutfit = window.DressUp ? DressUp.wearing() : null;
+      state.tutPhase = "idle";
+      state.tutTapped = false;
       $("idle").classList.add("hidden");
       $("done").classList.add("hidden");
       $("running").classList.remove("hidden");
@@ -756,13 +935,27 @@
       $("calib-signal").textContent = "准备好啦，我们先陪小蛙在池塘边安静待一会儿。";
       state.tutorialEvents = [];
       state.teaching = {
-        mode: "preset_demo_then_guided_charge",
+        mode: "guided_charge_manual_jump",
+        protocol_version: "daily_v4",
         confirmation_button: "确认跳跃",
-        preset: { ...TUT_PRESET },
-        demo_sec: 3.6,
-        note: "教学使用预设进度，不读取每日基线；点击只记录操作时机，不产生积分、金币或难度调整。",
+        input_hint: TUT_PRESET.inputHint,
+        input_sources: ["button", "pointer", "touch", "space"],
+        no_auto_jump: true,
+        zone_width_pct: TUT_PRESET.zoneHi - TUT_PRESET.zoneLo,
+        zone_sec: TUT_PRESET.zoneSec,
+        jump_duration_sec: TUT_PRESET.jumpSec,
+        timeout_reset_sec: TUT_PRESET.resetSec,
+        preset: {
+          start: TUT_PRESET.start,
+          zone_lo: TUT_PRESET.zoneLo,
+          zone_hi: TUT_PRESET.zoneHi,
+          pre_zone_per_sec: TUT_PRESET.preZonePerSec,
+          zone_sec: TUT_PRESET.zoneSec,
+        },
+        note: "教学从 10% 开始按预设速度推进；正确操作才跳跃，超时只平滑重置，不自动跳跃；不产生积分、金币或难度调整。",
       };
       pauseMusicForCalibration();
+      calmPond?.setOutfit(state.calibrationOutfit);
       calmPond?.start();
       $("countdown").textContent = "…";
       stageFill(0, 1);
@@ -787,11 +980,16 @@
       });
     }
 
-    $("tut-tap").addEventListener("click", recordTutorialTap);
-    $("tut-track").addEventListener("click", recordTutorialTap);
-    $("tut-track").addEventListener("keydown", e => {
-      if (e.repeat) return;   // 长按不重复触发
-      if (e.key === "Enter" || e.key === " ") { e.preventDefault(); recordTutorialTap(); }
+    // 鼠标/触屏点击和全局空格共用 recordTutorialTap；按钮不再单独监听空格，
+    // 避免“按钮默认键盘行为 + 全局监听”造成双重触发。
+    $("tut-tap").addEventListener("pointerdown", e => {
+      if (e.pointerType) lastPointerType = e.pointerType;
+    });
+    $("tut-tap").addEventListener("click", e => {
+      if (e.detail === 0) { recordTutorialTap("keyboard"); return; }
+      const source = (lastPointerType === "touch" || lastPointerType === "pen")
+        ? lastPointerType : "mouse";
+      recordTutorialTap(source);
     });
 
     // v1.9.4：平静阶段固定使用低刺激池塘，不再下载或播放外部视频。
@@ -807,7 +1005,7 @@
       if (el) {
         el.textContent = testMode
           ? "开发者测试会走同一套阶段流程；测试校准不会建立真实儿童的长期参考基线。"
-          : "先在固定池塘边安静睁眼观察 30 秒，再看一遍演示并练习一次「确认跳跃」。不会计分，也不发商城币。";
+          : "先在固定池塘边安静睁眼观察 30 秒，再练习一次「确认跳跃」。不会计分，也不发商城币。";
       }
     }
     syncIdleCopy();
@@ -816,6 +1014,10 @@
       if (state.done || !state.running) return;
       state.done = true; state.running = false;
       if (state.es) state.es.close();
+      cancelAnimationFrame(tutorialRaf);
+      tutorialRaf = 0;
+      unbindCalibrationInput();
+      state.tutPhase = "idle";
       calmPond?.stop();
       restoreMusicAfterCalibration();
       // 倒计时结束，结果还没回来：显示加载进度条
@@ -831,20 +1033,42 @@
         if (state.stageWindows.tutorial && state.stageWindows.tutorial.end == null) {
           state.stageWindows.tutorial.end = state.currentT;
         }
+        const acceptedJumps = state.tutorialEvents.filter(
+          e => e.kind === "jump_start" && e.accepted).length;
+        const acceptedZones = state.tutorialEvents.filter(
+          e => e.kind === "zone_enter").length;
+        const timeouts = state.tutorialEvents.filter(
+          e => e.kind === "timeout").length;
+        state.teaching.events = state.tutorialEvents.length;
+        state.teaching.accepted_jumps = acceptedJumps;
+        state.teaching.zone_entries = acceptedZones;
+        state.teaching.timeouts = timeouts;
+        state.teaching.interaction_windows = state.interactionWindows;
+        state.teaching.no_auto_jump = true;
         const res = await API.post(`/api/session/${state.session.id}/calibrate`, {
           duration: total,
-          // v1.9.4：低刺激睁眼观察 + 预设演示教学，协议版本独立于 daily_v2。
-          protocol: "daily_v3",
+          // v1.9.7：低刺激观察 + 受控蓄力教学；旧 daily_v3 校准保留但不再与新协议混用。
+          protocol: "daily_v4",
           stage_windows: state.stageWindows,
           tutorial_events: state.tutorialEvents,
           teaching: state.teaching,
           stimulus_condition: {
-            version: "calm_pond_open_eyes_v1",
-            natural_stage: "fixed_low_stimulation_pond",
+            version: "calm_pond_open_eyes_v2",
+            natural_stage: "calm_pond_slow_bob_and_regular_ripples",
             natural_eyes: "open",
             video: "none",
             background_music: "paused_then_restored",
-            tutorial: "preset_demo_then_guided_charge",
+            natural_motion: {
+              bob_period_sec: 4,
+              bob_amplitude_px: "8-12",
+              ripple_period_sec: 3.8,
+              center: "lily_waterline",
+            },
+            tutorial: "guided_charge_manual_jump_no_auto",
+            zone_width_pct: 6,
+            zone_sec: 2.5,
+            jump_sec: 0.9,
+            no_auto_jump: true,
             not_strict_resting_eeg: true,
           },
           elapsed_sec: total,

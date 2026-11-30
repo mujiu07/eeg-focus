@@ -160,7 +160,7 @@ python3 -m venv .venv
 | GET | `/api/profiles/{id}/calibration-status` | 当日校准状态/设备/过期原因 |
 | GET/POST | `/api/profiles/{id}/reference-baselines` | 长期参考版本列表/显式新增 |
 | GET/POST | `/api/profiles/{id}/difficulty` | 个人难度档/自动开关/手动锁定/恢复 1.00（下一局生效） |
-| POST | `/api/session/{id}/calibrate` | `daily_v2` 阶段采样；正式游戏 Session 返回 409 |
+| POST | `/api/session/{id}/calibrate` | `daily_v4` 阶段/教学事件采样；正式游戏 Session 返回 409 |
 | POST | `/api/session/{id}/finish` | 结束会话并落盘报告 |
 | GET | `/api/report/{id}` | 会话报告（内存/本地 JSON） |
 | GET/POST | `/api/report/{id}/export/{fmt}` | 导出 `pdf` / `xlsx` / `docx` / `csv` / `json` |

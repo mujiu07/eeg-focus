@@ -70,8 +70,8 @@ def main():
           not list((ROOT / "web/assets/growth").glob("*")) if (ROOT / "web/assets/growth").exists() else True)
 
     # 业务红线：只做显示同步，不改算法、Schema、价格、起点和休息。
-    check("应用版本提升到 v1.9.6",
-          'version="1.9.6"' in read("app/server.py"))
+    check("应用版本提升到 v1.9.7",
+          'version="1.9.7"' in read("app/server.py"))
     check("Schema 仍为 4", SCHEMA_VERSION == 4)
     check("玩法参数仍为 v1.9.4", difficulty.PARAMS_VERSION == "v1.9.4")
     round_js = read("web/assets/focus-round.js")

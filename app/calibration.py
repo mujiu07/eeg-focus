@@ -1,4 +1,4 @@
-"""v1.8.2 每日游戏化校准的纯函数与集中配置。
+"""v1.9.7 每日游戏化校准的纯函数与集中配置。
 
 边界：
   * 不修改底层 EEG 特征算法；只把有效特征值映射成游戏分。
@@ -11,18 +11,29 @@ import math
 from datetime import datetime, timedelta, timezone
 from typing import Any, Iterable, Optional
 
-PROTOCOL_VERSION = "daily_v3"
+PROTOCOL_VERSION = "daily_v4"
 MAPPING_VERSION = "map_v2"
 
-# v1.9.4：平静阶段改为固定低刺激动态池塘（睁眼观察），不再播放外部视频。
+# v1.9.7：平静阶段为固定低刺激池塘，加入缓慢同步起伏与规律水波；
+# 教学改为受控蓄力、手动确认跳跃，不再有任何自动跳跃。
 # 这里只描述刺激条件，不改变特征、去噪、分位数或映射算法。
 STIMULUS_CONDITION = {
-    "version": "calm_pond_open_eyes_v1",
-    "natural_stage": "fixed_low_stimulation_pond",
+    "version": "calm_pond_open_eyes_v2",
+    "natural_stage": "calm_pond_slow_bob_and_regular_ripples",
     "natural_eyes": "open",
     "video": "none",
     "background_music": "paused_then_restored",
-    "tutorial": "preset_demo_then_guided_charge",
+    "natural_motion": {
+        "bob_period_sec": 4,
+        "bob_amplitude_px": "8-12",
+        "ripple_period_sec": 3.8,
+        "center": "lily_waterline",
+    },
+    "tutorial": "guided_charge_manual_jump_no_auto",
+    "zone_width_pct": 6,
+    "zone_sec": 2.5,
+    "jump_sec": 0.9,
+    "no_auto_jump": True,
     "not_strict_resting_eeg": True,
 }
 

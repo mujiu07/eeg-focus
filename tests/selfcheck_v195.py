@@ -149,7 +149,7 @@ def main():
     dressup = read("web/assets/dressup.js")
     prices = [int(m.group(1)) for m in re.finditer(r'id:\s*"[^"]+",.*?price:\s*(\d+)', dressup, re.S)]
     check("商城价格未被本次改动重定价", prices and min(prices) == 24 and max(prices) == 240)
-    check("应用版本提升到 v1.9.6（玩法参数仍为 v1.9.4）", 'version="1.9.6"' in read("app/server.py"))
+    check("应用版本提升到 v1.9.7（玩法参数仍为 v1.9.4）", 'version="1.9.7"' in read("app/server.py"))
 
     print()
     print(f"{len(passed)} passed, {len(fails)} failed")

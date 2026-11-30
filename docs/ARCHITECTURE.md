@@ -124,7 +124,7 @@ v1.8.1 起，个人档案、校准、游戏/逐轮记录、钱包、装扮、成
 
 ## 4. 校准与难度（P0）
 
-- 每日校准：设备/信号检查 → `natural` 30s 有效观察 → `tutorial` 30s 有效教学 → 计算；以有效帧时间而非页面停留计时。
+- 每日校准：设备/信号检查 → `natural` 30s 有效观察（4s 缓慢起伏 + 固定水面波纹）→ `tutorial` 30s 有效教学（10% 起、6% 金区、2.5s 通过、手动确认）→ 计算；以有效帧时间而非页面停留计时。v1.9.7 协议细节见 `docs/CALIBRATION-PROTOCOL-v1.9.7.md`。
 - 样本 `<30` 或有效 `<20s`，或硬件 `artifact_summary.usable_ratio <0.50` → 422，不写有效校准。
 - 两阶段各最多 240 帧等权合并，P15/P85 为 L/H；极窄区间保留 0.10 最小跨度并提示。
 - 每日校准写入 `calibrations`（按 `user_id`、日期、来源、设备、协议追加，不覆盖历史）；`reference_baselines` 保存首个有效硬件校准建立的 v1 及显式版本化长期参考；每日校准不覆盖长期参考。前端 `bf-calib-*` 只是同一天/同设备缓存，服务端在开局时重新校验并锁定量程。
@@ -160,7 +160,7 @@ v1.8.1 起，个人档案、校准、游戏/逐轮记录、钱包、装扮、成
 | GET | `/api/session/{id}/stream` | 游戏分数 SSE（hello / frame / end） |
 | GET | `/api/session/{id}/monitor` | 开发者高频监测 SSE（hello / monitor / unavailable / end） |
 | POST | `/api/session/{id}/manual` | 手动模式设置专注度 |
-| POST | `/api/session/{id}/calibrate` | `daily_v2` 阶段窗口采样；游戏 Session 返回 409 |
+| POST | `/api/session/{id}/calibrate` | `daily_v4` 阶段窗口/教学事件采样；游戏 Session 返回 409 |
 | POST | `/api/session/{id}/finish` | 结束会话，生成报告 |
 | GET | `/api/report/{id}` | 读取报告（内存/磁盘） |
 | GET/POST | `/api/report/{id}/export/{fmt}` | 导出 `pdf` / `xlsx` / `docx` / `csv` / `json` |
@@ -170,7 +170,7 @@ v1.8.1 起，个人档案、校准、游戏/逐轮记录、钱包、装扮、成
 > v1.8.4 起，`/api/session` 仍负责日常游戏；`/api/assessments` 强制 `purpose=assessment`，固定 1.00/90s 并写独立 `assessments` 表；工作台与导出 API 只在本地开发者页面使用。v1.9.0 新增 `/api/growth/diary`、`/api/growth/report`、`/api/growth/sessions/{sid}`、`/api/growth/export/{fmt}`，全部要求 `user_id`。
 > v1.4.16 起，`hardware` 会话的 SSE `frame` 新增可选字段 `artifact`（信号质量报告，字段见 `docs/denoise-artifacts.md` §5）；
 > `valid=false, reason="artifact"` 表示该窗伪迹过重、不出分且不入 history；`/calibrate` 与 `finish` 的结果新增 `signal_quality`。
-> v1.8.2 起 `/calibrate` 请求增加 `protocol=daily_v2, stage_windows, tutorial_events, device_key, timezone_offset_min`；`stream`/`monitor` 增加 `calibration_id`、`reference_baseline_id`、`daily_score`、`reference_score`。
+> v1.9.7 起 `/calibrate` 请求使用 `protocol=daily_v4, stage_windows, tutorial_events, teaching, stimulus_condition, device_key, timezone_offset_min`；`stream`/`monitor` 增加 `calibration_id`、`reference_baseline_id`、`daily_score`、`reference_score`。
 
 ## 6. 会话与并发模型
 

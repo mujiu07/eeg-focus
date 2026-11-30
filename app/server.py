@@ -52,7 +52,7 @@ ROOT = os.path.join(os.path.dirname(__file__), "..")
 WEB_DIR = os.path.join(ROOT, "web")
 SESSIONS_DIR = os.path.join(ROOT, "outputs", "sessions")
 
-app = FastAPI(title="Brain-Focusing Game MVP", version="1.9.6")
+app = FastAPI(title="Brain-Focusing Game MVP", version="1.9.7")
 
 # 已完成会话在内存中保留的宽限时间；报告/逐轮数据先写入 SQLite，
 # 到期后释放 EDF 原始数组和监测批次，历史报告仍可从数据库读取。
@@ -631,7 +631,7 @@ class HeartStart(BaseModel):
 class CalibrateStart(BaseModel):
     duration: float = 20.0        # 校准采样秒数（新协议为实际经过秒数）
     video_full: bool = False      # legacy：整段视频当校准
-    protocol: str = "legacy"      # v1.8.2：daily_v2；v1.9.4：daily_v3
+    protocol: str = "legacy"      # v1.8.2：daily_v2；v1.9.4：daily_v3；v1.9.7：daily_v4
     stage_windows: Optional[dict] = None
     tutorial_events: list[dict] = Field(default_factory=list)
     # v1.9.4：实际刺激条件与教学元数据，随校准记录保存，不参与计分。
@@ -964,6 +964,13 @@ async def create_session(body: SessionCreate):
         cal_algo = (daily.get("calibration") or {}).get("algorithm_version") if daily else None
         if ref_algo and cal_algo and str(ref_algo) != str(cal_algo):
             raise HTTPException(409, "assessment_reference_incompatible: 长期参考基线与当前算法不匹配")
+        ref_protocol = reference_for_assessment.get("protocol_version")
+        cal_protocol = (daily.get("calibration") or {}).get("protocol_version") if daily else None
+        if ref_protocol and cal_protocol and str(ref_protocol) != str(cal_protocol):
+            raise HTTPException(
+                409,
+                "assessment_reference_incompatible: 长期参考基线与当前校准协议不匹配",
+            )
     config = {
         "mode": body.mode,
         "file": body.file,
@@ -1026,6 +1033,11 @@ async def create_session(body: SessionCreate):
             if cal:
                 ref_to_apply = (reference_for_assessment if is_assessment and reference_for_assessment
                                 else storage.reference_baseline(user_id))
+                # 旧协议长期参考只保留为历史；不把它挂到新协议游戏/评估上造成混算。
+                if (ref_to_apply and cal.get("protocol_version")
+                        and ref_to_apply.get("protocol_version")
+                        and str(ref_to_apply["protocol_version"]) != str(cal["protocol_version"])):
+                    ref_to_apply = None
                 s.apply_calibration(cal, ref_to_apply)
         except StorageError:
             pass
@@ -1175,8 +1187,9 @@ async def calibrate(sid: str, body: CalibrateStart,
         stimulus = body.stimulus_condition or dict(calib_engine.STIMULUS_CONDITION)
         tutorial_events = list(body.tutorial_events or [])[:200]
         teaching = body.teaching or {
-            "mode": "preset_demo_then_guided_charge",
+            "mode": "guided_charge_manual_jump",
             "confirmation_button": "确认跳跃",
+            "no_auto_jump": True,
             "events": len(tutorial_events),
         }
         result = {
@@ -1700,10 +1713,14 @@ def _assessment_eligibility(user_id: Optional[str], mode: str, device: Optional[
             reasons.append("缺少长期参考基线")
         elif device and reference.get("device_key") and str(reference["device_key"]) != str(device):
             reasons.append("长期参考基线与当前设备不匹配")
-        elif daily and reference.get("algorithm_version"):
+        elif daily:
             cal = daily.get("calibration") or {}
-            if cal.get("algorithm_version") and cal["algorithm_version"] != reference["algorithm_version"]:
+            if (reference.get("algorithm_version") and cal.get("algorithm_version")
+                    and cal["algorithm_version"] != reference["algorithm_version"]):
                 reasons.append("长期参考基线与当前算法不匹配")
+            if (cal.get("protocol_version") and reference.get("protocol_version")
+                    and str(cal["protocol_version"]) != str(reference["protocol_version"])):
+                reasons.append("长期参考基线与当前校准协议不匹配")
         comparable = not reasons
     return {
         "eligible": bool(user_id) and (mode != "hardware" or comparable),
