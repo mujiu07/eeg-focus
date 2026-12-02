@@ -133,6 +133,89 @@
     .sq-badge.fair{background:rgba(210,153,34,.14);color:#b8860b;border-color:rgba(210,153,34,.32)}
     .sq-badge.poor{background:rgba(218,54,51,.12);color:#da3633;border-color:rgba(218,54,51,.30)}
     .sq-dot{width:7px;height:7px;border-radius:50%;background:currentColor;display:inline-block;flex:0 0 auto}
+
+    /* 页面靠上的阶段要求：先告诉孩子“现在要放松”还是“现在要专注”。
+       图标 + 大标题 + 一句儿童口语描述，颜色随阶段变化。 */
+    .demand-banner {
+      display: flex; align-items: center; gap: 14px; text-align: left;
+      width: min(640px, 100%); margin: 12px auto 0;
+      padding: 12px 20px; border-radius: 20px;
+      border: 1.5px solid rgba(58,167,160,.34);
+      background: linear-gradient(135deg, rgba(159,227,163,.28), rgba(58,167,160,.14));
+      transition: background .25s ease, border-color .25s ease;
+    }
+    .demand-banner.is-focus {
+      border-color: rgba(240,180,41,.52);
+      background: linear-gradient(135deg, rgba(255,226,150,.46), rgba(255,196,45,.22));
+    }
+    .demand-banner__icon {
+      width: 48px; height: 48px; flex: 0 0 auto; display: grid; place-items: center;
+      border-radius: 16px; background: rgba(255,255,255,.62); color: #2f7d63;
+    }
+    .demand-banner.is-focus .demand-banner__icon { color: #a36b06; }
+    .demand-banner__icon .ui-icon { width: 30px; height: 30px; }
+    .demand-banner__icon .demand-icon-focus { display: none; }
+    .demand-banner.is-focus .demand-banner__icon .demand-icon-relax { display: none; }
+    .demand-banner.is-focus .demand-banner__icon .demand-icon-focus { display: block; }
+    .demand-banner__copy { min-width: 0; }
+    .demand-banner__head { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+    .demand-banner__kicker {
+      font-size: 12px; font-weight: 800; letter-spacing: .8px;
+      color: var(--ink-soft);
+    }
+    .demand-banner__title {
+      font-size: 27px; font-weight: 900; line-height: 1.15;
+      color: #2f7d63; letter-spacing: 1px;
+    }
+    .demand-banner.is-focus .demand-banner__title { color: #a36b06; }
+    .demand-banner__text {
+      margin: 4px 0 0; font-size: 15px; font-weight: 600;
+      line-height: 1.55; color: var(--ink);
+    }
+    /* 待校准时的两步预告：先放松、再专注，让孩子提前知道要做什么。 */
+    .demand-preview {
+      display: flex; gap: 10px; justify-content: center; flex-wrap: wrap;
+      width: min(720px, 100%); margin: 12px auto 0; text-align: left;
+    }
+    .demand-step {
+      flex: 1 1 260px; max-width: 350px; padding: 11px 15px;
+      border-radius: 16px; border: 1px solid rgba(58,167,160,.26);
+      background: rgba(159,227,163,.14);
+    }
+    .demand-step--focus {
+      border-color: rgba(240,180,41,.42);
+      background: rgba(255,226,150,.20);
+    }
+    .demand-step__tag {
+      display: inline-flex; align-items: center; gap: 6px;
+      font-size: 14.5px; font-weight: 800; color: #2f7d63;
+    }
+    .demand-step--focus .demand-step__tag { color: #a36b06; }
+    .demand-step__tag .ui-icon { width: 18px; height: 18px; }
+    .demand-step p {
+      margin: 4px 0 0; font-size: 13.5px; line-height: 1.55; color: var(--ink-soft);
+    }
+    @media (max-width: 560px) {
+      .demand-banner { gap: 10px; padding: 10px 14px; border-radius: 16px; }
+      .demand-banner__icon { width: 40px; height: 40px; border-radius: 13px; }
+      .demand-banner__icon .ui-icon { width: 25px; height: 25px; }
+      .demand-banner__title { font-size: 23px; }
+      .demand-banner__text { font-size: 14px; }
+    }
+    html[data-sky="dusk"] .demand-banner__title,
+    html[data-sky="night"] .demand-banner__title { color: #a8ecd0; }
+    html[data-sky="dusk"] .demand-banner.is-focus .demand-banner__title,
+    html[data-sky="night"] .demand-banner.is-focus .demand-banner__title { color: #ffd98a; }
+    html[data-sky="dusk"] .demand-banner__icon,
+    html[data-sky="night"] .demand-banner__icon {
+      background: rgba(255,255,255,.12); color: #a8ecd0;
+    }
+    html[data-sky="dusk"] .demand-banner.is-focus .demand-banner__icon,
+    html[data-sky="night"] .demand-banner.is-focus .demand-banner__icon { color: #ffd98a; }
+    html[data-sky="dusk"] .demand-step__tag,
+    html[data-sky="night"] .demand-step__tag { color: #a8ecd0; }
+    html[data-sky="dusk"] .demand-step--focus .demand-step__tag,
+    html[data-sky="night"] .demand-step--focus .demand-step__tag { color: #ffd98a; }
   </style>
   <link rel="stylesheet" href="assets/sky.css">
   <script src="assets/icons/icons.js"></script>
@@ -172,6 +255,31 @@
             <h1>脑电校准</h1>
             <div class="slogan" id="calib-slogan">先陪小蛙坐一会儿，再练习一次起跳</div>
           </div>
+        </div>
+      </div>
+
+      <!-- 页面靠上的阶段要求：校准时按阶段切换，孩子一眼看到现在要“放松”还是“专注” -->
+      <div class="demand-banner hidden" id="demand-banner" role="status" aria-live="polite" aria-atomic="true">
+        <span class="demand-banner__icon" aria-hidden="true">
+          <span class="demand-icon-relax" data-icon="leaf"></span>
+          <span class="demand-icon-focus" data-icon="target"></span>
+        </span>
+        <div class="demand-banner__copy">
+          <div class="demand-banner__head">
+            <span class="demand-banner__kicker">现在要做</span>
+            <strong class="demand-banner__title" id="demand-title">放松</strong>
+          </div>
+          <p class="demand-banner__text" id="demand-text">慢慢呼吸，安静看着小蛙，不用按按钮。</p>
+        </div>
+      </div>
+      <div class="demand-preview" id="demand-preview">
+        <div class="demand-step demand-step--relax">
+          <span class="demand-step__tag"><span data-icon="leaf" aria-hidden="true"></span>第 1 步 · 放松</span>
+          <p>安静看小蛙 30 秒：慢慢吸气、慢慢呼气，小手不用按按钮。</p>
+        </div>
+        <div class="demand-step demand-step--focus">
+          <span class="demand-step__tag"><span data-icon="target" aria-hidden="true"></span>第 2 步 · 专注</span>
+          <p>眼睛盯住能量条，等它走到金色块，再点一下「确认跳跃」。</p>
         </div>
       </div>
 
@@ -510,6 +618,7 @@
       $("running").classList.add("hidden");
       $("loading").classList.add("hidden");
       $("idle").classList.remove("hidden");
+      hideDemand(true);
       $("calib-error").textContent = message;
       $("calib-error").classList.remove("hidden");
       startButton.textContent = "重试校准";
@@ -568,6 +677,43 @@
       inputHint: "点击按钮或按空格键",
     };
     const CALM_GUIDE = "陪小蛙休息一会儿。慢慢吸气，慢慢呼气，让身体放轻松，轻轻看看小蛙就好，不用按任何按钮。";
+    // 页面靠上的阶段要求：用“放松 / 专注”两个词 + 一句儿童口语说明。
+    const DEMAND_COPY = {
+      check: {
+        mode: "relax", title: "准备放松",
+        text: "坐坐好，轻轻看着小蛙。等小蛙连上信号，我们就开始。",
+      },
+      relax: {
+        mode: "relax", title: "放松",
+        text: "像看小鱼一样安静：慢慢吸气、慢慢呼气，眼睛看着小蛙就好，小手不用动。",
+      },
+      focus: {
+        mode: "focus", title: "专注",
+        text: "眼睛盯住能量条，等它走到金色块，再点一下「确认跳跃」。",
+      },
+    };
+
+    function showDemand(kind) {
+      const cfg = DEMAND_COPY[kind];
+      const banner = $("demand-banner");
+      const preview = $("demand-preview");
+      if (!cfg || !banner) return;
+      banner.classList.remove("hidden");
+      banner.classList.toggle("is-focus", cfg.mode === "focus");
+      $("demand-title").textContent = cfg.title;
+      $("demand-text").textContent = cfg.text;
+      if (preview) preview.classList.add("hidden");
+      // 阶段开始时回到页面顶部，保证孩子能看到靠上的要求。
+      try { window.scrollTo(0, 0); } catch (_) {}
+    }
+
+    // 回到待校准 / 结束状态：横幅收起，待校准页恢复两步预告。
+    function hideDemand(showPreview) {
+      const banner = $("demand-banner");
+      const preview = $("demand-preview");
+      if (banner) banner.classList.add("hidden");
+      if (preview) preview.classList.toggle("hidden", !showPreview);
+    }
     let tutorialRaf = 0;
     let lastPointerType = "mouse";
 
@@ -650,6 +796,7 @@
       state.stageWindows.natural = { start: state.stageStartT, end: null };
       $("running").classList.remove("is-tutorial");
       $("guide").textContent = CALM_GUIDE;
+      showDemand("relax");
       $("calib-signal").textContent = "正在记录你今天安静看小蛙时的状态…";
       $("countdown").textContent = String(STAGE_CFG.natural);
       $("focus-bar-wrap").classList.add("hidden");
@@ -666,6 +813,7 @@
       state.stageWindows.tutorial = { start: state.currentT, end: null };
       $("running").classList.add("is-tutorial");
       $("tutorial-game").classList.remove("hidden", "is-demo");
+      showDemand("focus");
       $("tut-demo-badge").textContent = "练习";
       $("tut-title").textContent = "看着能量条，耐心等一等";
       $("tut-tap").textContent = "确认跳跃";
@@ -918,6 +1066,7 @@
       $("idle").classList.add("hidden");
       $("done").classList.add("hidden");
       $("running").classList.remove("hidden");
+      showDemand("check");
       $("source-select").disabled = true;
       $("heart-select").disabled = true;
       $("focus-bar-wrap").classList.add("hidden");
@@ -1014,6 +1163,7 @@
       // 倒计时结束，结果还没回来：显示加载进度条
       $("running").classList.add("hidden");
       $("loading").classList.remove("hidden");
+      hideDemand(false);
       state.stage = "done";
       try {
         const t0 = performance.now();
